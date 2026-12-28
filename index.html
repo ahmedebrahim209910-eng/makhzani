@@ -130,6 +130,11 @@
           <span>الشركات والعملاء</span>
         </button>
 
+        <button data-tab="finance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition text-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>الخزنة والأرباح</span>
+        </button>
+
         <button data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition text-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>التقارير والنسخ الاحتياطي</span>
@@ -237,6 +242,25 @@
               </div>
               <div id="kpi-out-30" class="text-2xl md:text-3xl font-extrabold text-amber-600">0</div>
               <p id="kpi-in-30" class="text-[11px] text-slate-400 mt-1">وارد آخر 30 يوم: 0</p>
+            </div>
+          </div>
+
+          <!-- Financial Summary Strip (Vault Cost vs Net Profit) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+              <div class="text-xs text-slate-300 font-semibold">رأس مال الخزنة (تكلفة المباع)</div>
+              <div id="dash-vault-cost" class="text-2xl font-extrabold text-sky-400 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">قيمة البضاعة اللي خرجت بسعر التكلفة/الجملة</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">إجمالي المبيعات (الصرف)</div>
+              <div id="dash-sales-total" class="text-2xl font-extrabold text-slate-900 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">بعد خصم المرتجعات</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">صافي الأرباح المحققة</div>
+              <div id="dash-net-profit" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">المبيعات ناقص تكلفة المباع</p>
             </div>
           </div>
 
@@ -383,12 +407,17 @@
                   </select>
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="md:col-span-2">
                   <label class="block text-[11px] font-semibold text-slate-500 mb-1">الكمية <span id="tx-avail-hint" class="text-emerald-600 font-bold"></span></label>
                   <input id="tx-item-qty" type="number" min="1" step="1" placeholder="العدد" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-emerald-500 outline-none" />
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">سعر الوحدة (اختياري)</label>
+                  <input id="tx-item-price" type="number" min="0" step="0.01" placeholder="تلقائي" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-emerald-500 outline-none" />
+                </div>
+
+                <div class="md:col-span-2">
                   <button type="button" onclick="addTxLineItem()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>إضافة للإذن</span>
@@ -525,6 +554,58 @@
           </div>
         </section>
 
+        <!-- ==================== FINANCE & TREASURY VIEW ==================== -->
+        <section id="view-finance" class="tab-view hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+              <div class="text-xs text-slate-300 font-semibold">رصيد الخزنة (تكلفة المباع)</div>
+              <div id="fin-vault-cost" class="text-2xl font-extrabold text-sky-400 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">سعر التكلفة/الجملة للبضاعة الخارجة</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">إجمالي قيمة المبيعات</div>
+              <div id="fin-sales" class="text-2xl font-extrabold text-slate-900 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">بعد خصم المرتجعات</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">صافي الربح (بعد التكلفة)</div>
+              <div id="fin-profit" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</div>
+              <p id="fin-margin" class="text-[11px] text-slate-400 mt-0.5">هامش الربح: 0%</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">قيمة المخزون الحالي (تكلفة)</div>
+              <div id="fin-stock-cost" class="text-2xl font-extrabold text-amber-600 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">رأس مال البضاعة المتبقية بالمخزن</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">تصفية الأرباح وتكلفة الخزنة حسب الصنف</h3>
+                <p class="text-xs text-slate-500">مقارنة سعر التكلفة/الجملة مع سعر البيع الفعلي لكل منتج</p>
+              </div>
+              <button onclick="exportFinanceCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition self-start sm:self-auto">تصدير تقرير الأرباح (CSV)</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">المنتج</th>
+                    <th class="py-3 px-4 text-center">المباع (صافي)</th>
+                    <th class="py-3 px-4 text-center">تكلفة/جملة الوحدة</th>
+                    <th class="py-3 px-4 text-center">سعر البيع</th>
+                    <th class="py-3 px-4 text-center">رصيد الخزنة (تكلفة)</th>
+                    <th class="py-3 px-4 text-center">إجمالي البيع</th>
+                    <th class="py-3 px-4 text-center">صافي الربح</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== 6. REPORTS & SETTINGS VIEW ==================== -->
         <section id="view-reports" class="tab-view hidden space-y-5">
           <!-- Store Name Settings -->
@@ -652,7 +733,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">السعر / التكلفة (اختياري)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">سعر التكلفة / الجملة (للخزنة)</label>
+            <input id="prod-cost" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">سعر البيع (اختياري)</label>
             <input id="prod-price" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
           </div>
           <div>
@@ -903,6 +988,7 @@
       products: ["المنتجات والأرصدة", "إدارة الأصناف والكميات وتنبيهات النواقص"],
       transactions: ["سجل الحركات والأذون", "متابعة وطباعة كافة أذون الصرف والوارد"],
       companies: ["الشركات والعملاء", "دليل الجهات وكشوف المسحوبات لكل شركة"],
+      finance: ["الخزنة والأرباح", "تصفية تكلفة المنتج للخزنة وحساب صافي الأرباح"],
       reports: ["التقارير والنسخ الاحتياطي", "تصدير Excel وطباعة الجرد وإعدادات المخزن"]
     };
 
@@ -928,6 +1014,7 @@
       if (tabName === "products") renderProducts();
       if (tabName === "transactions") renderTransactions();
       if (tabName === "companies") renderCompanies();
+      if (tabName === "finance") renderFinance();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -964,6 +1051,7 @@
       renderProducts();
       renderTransactions();
       renderCompanies();
+      renderFinance();
     }
 
     function updateLowStockBadge() {
@@ -1226,6 +1314,7 @@
         $("prod-opening").value = p.openingStock ?? 0;
         $("prod-min").value = p.minStock ?? 10;
         $("prod-unit").value = p.unit || "قطعة";
+        $("prod-cost").value = p.costPrice ?? "";
         $("prod-price").value = p.price || "";
         $("prod-notes").value = p.notes || "";
       } else {
@@ -1244,6 +1333,7 @@
         openingStock: Math.max(0, Number($("prod-opening").value || 0)),
         minStock: Math.max(0, Number($("prod-min").value || 0)),
         unit: $("prod-unit").value.trim() || "قطعة",
+        costPrice: Math.max(0, Number($("prod-cost").value || 0)),
         price: Math.max(0, Number($("prod-price").value || 0)),
         notes: $("prod-notes").value.trim(),
         updatedAt: serverTimestamp()
@@ -1351,6 +1441,11 @@
       if (!pid) { hint.textContent = ""; return; }
       const bal = getProductBalance(pid);
       hint.textContent = `(المتاح الآن: ${formatNum(bal)})`;
+      const prod = state.products.find((p) => p.id === pid);
+      if (prod && !$("tx-item-price").value) {
+        const defaultPrice = state.txType === "in" ? (prod.costPrice || prod.price || "") : (prod.price || prod.costPrice || "");
+        if (defaultPrice) $("tx-item-price").placeholder = `${defaultPrice}`;
+      }
     }
     $("tx-item-product").addEventListener("change", updateAvailHint);
 
@@ -1378,20 +1473,29 @@
         return;
       }
 
+      const inputPrice = Number($("tx-item-price").value || 0);
+      const unitPrice = inputPrice > 0 ? inputPrice : Number(state.txType === "in" ? (prod.costPrice || prod.price || 0) : (prod.price || prod.costPrice || 0));
+      const unitCost = Number(prod.costPrice || 0);
+
       if (existing) {
         existing.signedDelta = totalDelta;
         existing.qty = state.txType === "adjust" ? totalDelta : Math.abs(totalDelta);
+        existing.unitPrice = unitPrice;
+        existing.unitCost = unitCost;
       } else {
         state.txLines.push({
           productId: pid,
           productName: prod.name,
           unit: prod.unit || "قطعة",
           qty: state.txType === "adjust" ? signedDelta : rawQty,
-          signedDelta
+          signedDelta,
+          unitPrice,
+          unitCost
         });
       }
 
       $("tx-item-qty").value = "";
+      $("tx-item-price").value = "";
       $("tx-item-product").value = "";
       updateAvailHint();
       renderTxLines();
@@ -1465,7 +1569,9 @@
           productId: l.productId,
           productName: l.productName,
           unit: l.unit,
-          qty: l.qty
+          qty: l.qty,
+          unitPrice: Number(l.unitPrice || 0),
+          unitCost: Number(l.unitCost || 0)
         })),
         createdAtMs: Date.now(),
         createdAt: serverTimestamp()
@@ -2143,6 +2249,103 @@
       } finally {
         event.target.value = "";
       }
+    };
+
+
+    // ==================== FINANCE, VAULT COST & PROFIT ENGINE ====================
+    function computeFinanceSummary() {
+      const stockMap = computeStockMap();
+      const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+      const rows = {};
+
+      for (const p of state.products) {
+        rows[p.id] = {
+          productId: p.id,
+          name: p.name,
+          unit: p.unit || "قطعة",
+          costPrice: Number(p.costPrice || 0),
+          sellPrice: Number(p.price || 0),
+          netOutQty: 0,
+          vaultCost: 0,
+          salesTotal: 0,
+          profit: 0,
+          stockCost: (stockMap[p.id]?.current || 0) * Number(p.costPrice || 0)
+        };
+      }
+
+      let totalVaultCost = 0;
+      let totalSales = 0;
+      let totalProfit = 0;
+
+      for (const tx of state.transactions) {
+        if (tx.type !== "out" && tx.type !== "return") continue;
+        const sign = tx.type === "out" ? 1 : -1;
+        for (const it of (tx.items || [])) {
+          const p = prodMap[it.productId];
+          const r = rows[it.productId];
+          const q = Math.abs(Number(it.qty || 0));
+          const costUnit = Number(it.unitCost ?? p?.costPrice ?? 0);
+          const sellUnit = Number(it.unitPrice ?? p?.price ?? costUnit);
+          const lineCost = sign * q * costUnit;
+          const lineSales = sign * q * sellUnit;
+          const lineProfit = lineSales - lineCost;
+
+          totalVaultCost += lineCost;
+          totalSales += lineSales;
+          totalProfit += lineProfit;
+
+          if (r) {
+            r.netOutQty += sign * q;
+            r.vaultCost += lineCost;
+            r.salesTotal += lineSales;
+            r.profit += lineProfit;
+          }
+        }
+      }
+
+      const totalStockCost = Object.values(rows).reduce((a, r) => a + r.stockCost, 0);
+      return { totalVaultCost, totalSales, totalProfit, totalStockCost, rows: Object.values(rows) };
+    }
+
+    window.renderFinance = function() {
+      const fin = computeFinanceSummary();
+      const margin = fin.totalSales > 0 ? ((fin.totalProfit / fin.totalSales) * 100).toFixed(1) : "0.0";
+
+      if ($("dash-vault-cost")) $("dash-vault-cost").textContent = `${formatNum(Math.round(fin.totalVaultCost))} ج.م`;
+      if ($("dash-sales-total")) $("dash-sales-total").textContent = `${formatNum(Math.round(fin.totalSales))} ج.م`;
+      if ($("dash-net-profit")) $("dash-net-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
+
+      if ($("fin-vault-cost")) $("fin-vault-cost").textContent = `${formatNum(Math.round(fin.totalVaultCost))} ج.م`;
+      if ($("fin-sales")) $("fin-sales").textContent = `${formatNum(Math.round(fin.totalSales))} ج.م`;
+      if ($("fin-profit")) $("fin-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
+      if ($("fin-margin")) $("fin-margin").textContent = `هامش الربح: ${margin}%`;
+      if ($("fin-stock-cost")) $("fin-stock-cost").textContent = `${formatNum(Math.round(fin.totalStockCost))} ج.م`;
+
+      const tbody = $("finance-tbody");
+      if (!tbody) return;
+      if (fin.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">أضف منتجات وسجّل أذون صرف لتظهر تصفية الخزنة والأرباح</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = fin.rows.map((r) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-4 font-bold text-slate-900">${esc(r.name)}</td>
+          <td class="py-3 px-4 text-center font-bold">${formatNum(r.netOutQty)}</td>
+          <td class="py-3 px-4 text-center text-sky-700 font-semibold">${formatNum(r.costPrice)}</td>
+          <td class="py-3 px-4 text-center text-slate-700 font-semibold">${formatNum(r.sellPrice)}</td>
+          <td class="py-3 px-4 text-center font-extrabold text-sky-700">${formatNum(Math.round(r.vaultCost))} ج.م</td>
+          <td class="py-3 px-4 text-center font-bold text-slate-900">${formatNum(Math.round(r.salesTotal))} ج.م</td>
+          <td class="py-3 px-4 text-center font-extrabold ${r.profit >= 0 ? "text-emerald-600" : "text-rose-600"}">${formatNum(Math.round(r.profit))} ج.م</td>
+        </tr>
+      `).join("");
+    };
+
+    window.exportFinanceCSV = function() {
+      const fin = computeFinanceSummary();
+      const headers = ["المنتج", "صافي المباع", "تكلفة/جملة الوحدة", "سعر البيع", "رصيد الخزنة (تكلفة)", "إجمالي البيع", "صافي الربح"];
+      const rows = fin.rows.map((r) => [r.name, r.netOutQty, r.costPrice, r.sellPrice, Math.round(r.vaultCost), Math.round(r.salesTotal), Math.round(r.profit)]);
+      downloadCSV(`تصفية-الأرباح-والخزنة-${todayISO()}.csv`, headers, rows);
+      showToast("تم تحميل تقرير الأرباح والخزنة (CSV)");
     };
 
     // ==================== START FIREBASE REALTIME SYNC ====================
