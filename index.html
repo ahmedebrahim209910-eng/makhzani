@@ -135,6 +135,12 @@
           <span>الخزنة والأرباح</span>
         </button>
 
+        <button data-tab="custody" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition text-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>عُهد العملاء (آجل)</span>
+          <span id="badge-custody" class="mr-auto hidden bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+
         <button data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition text-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>التقارير والنسخ الاحتياطي</span>
@@ -242,6 +248,24 @@
               </div>
               <div id="kpi-out-30" class="text-2xl md:text-3xl font-extrabold text-amber-600">0</div>
               <p id="kpi-in-30" class="text-[11px] text-slate-400 mt-1">وارد آخر 30 يوم: 0</p>
+            </div>
+          </div>
+
+          <!-- Custody / Deferred Stock Banner -->
+          <div onclick="openTab('custody')" class="cursor-pointer bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-amber-400 transition">
+            <div>
+              <div class="text-xs font-extrabold text-amber-900">بضاعة عند العملاء (عُهدة / آجل تحت التحصيل)</div>
+              <p class="text-[11px] text-amber-800 mt-0.5">خرجت من المخزن فعلاً ولسه متحصلتش — اضغط لإدارة التحصيل والكميات</p>
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+              <div class="text-center">
+                <div class="text-[10px] text-amber-700 font-bold">القطع المعلقة</div>
+                <div id="dash-custody-units" class="text-xl font-extrabold text-amber-900">0</div>
+              </div>
+              <div class="text-center">
+                <div class="text-[10px] text-amber-700 font-bold">مستحق التحصيل</div>
+                <div id="dash-custody-amount" class="text-xl font-extrabold text-rose-700">0 ج.م</div>
+              </div>
             </div>
           </div>
 
@@ -357,6 +381,9 @@
                 </button>
                 <button type="button" data-txtype="adjust" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
                   تسوية جرد (+/-)
+                </button>
+                <button type="button" data-txtype="custody" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition col-span-2 sm:col-span-4">
+                  تسليم عُهدة / آجل لعميل (يخصم من المخزن وينتظر التحصيل)
                 </button>
               </div>
             </div>
@@ -551,6 +578,41 @@
             <p class="text-slate-500 font-bold mb-2">مفيش شركات أو عملاء مسجلين بعد</p>
             <p class="text-xs text-slate-400 mb-4">أضف أسماء الشركات أو منصات البيع أو العملاء عشان تتابع كل الكميات اللي خرجت لكل جهة</p>
             <button onclick="openCompanyModal()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl">+ إضافة أول شركة</button>
+          </div>
+        </section>
+
+        <!-- ==================== CUSTODY / DEFERRED VIEW ==================== -->
+        <section id="view-custody" class="tab-view hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="bg-amber-950 text-white rounded-2xl p-4 shadow-sm">
+              <div class="text-xs text-amber-200 font-semibold">إجمالي القطع المعلقة عند العملاء</div>
+              <div id="cust-total-units" class="text-2xl font-extrabold text-amber-300 mt-1">0</div>
+              <p class="text-[11px] text-amber-200/80 mt-0.5">عبوات خرجت من المخزن ولسه متحصلتش</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">إجمالي المبالغ المستحقة (آجل)</div>
+              <div id="cust-total-due" class="text-2xl font-extrabold text-rose-600 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">المتبقي تحصيلُه من العملاء</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">إجمالي ما تم تحصيله من العُهد</div>
+              <div id="cust-total-collected" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">سمّع في الخزنة والأرباح</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">سجل عُهد العملاء والبضاعة الآجلة</h3>
+              <p class="text-xs text-slate-500">عند التحصيل (كامل أو جزئي) يتم خصم الكمية/المبلغ من العُهدة وترحيلها للخزنة والأرباح</p>
+            </div>
+            <button onclick="openNewCustodyPreset()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs md:text-sm transition shrink-0">+ تسجيل عُهدة جديدة</button>
+          </div>
+
+          <div id="custody-list" class="space-y-3"></div>
+          <div id="custody-empty" class="hidden bg-white rounded-2xl border border-slate-200/80 py-12 text-center px-4">
+            <p class="text-slate-500 font-bold mb-1">لا توجد عُهد أو بضاعة آجلة معلقة حالياً</p>
+            <p class="text-xs text-slate-400">يمكنك تسجيل إذن جديد واختيار «تسليم عُهدة / آجل لعميل»</p>
           </div>
         </section>
 
@@ -802,6 +864,34 @@
         </div>
       </div>
       <div id="modal-detail-body" class="p-5 overflow-y-auto text-sm space-y-4"></div>
+    <!-- 4. Collect Custody Modal -->
+    <div id="modal-collect" class="modal-box hidden bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">تحصيل عُهدة / سداد آجل</h3>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form id="form-collect" onsubmit="handleCollectSubmit(event)" class="p-5 space-y-3.5 text-sm">
+        <input type="hidden" id="collect-tx-id" />
+        <div id="collect-summary" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">عدد القطع المحصّلة الآن *</label>
+          <input id="collect-qty" type="number" min="1" step="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المحصّل (ج.م) *</label>
+          <input id="collect-amount" type="number" min="0" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold focus:border-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظة التحصيل (اختياري)</label>
+          <input id="collect-notes" type="text" placeholder="مثال: تحويل إنستا باي، كاش..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
+        </div>
+        <div class="pt-2 flex gap-2 justify-end">
+          <button type="button" onclick="closeModals()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">تأكيد التحصيل وترحيل للخزنة</button>
+        </div>
+      </form>
+    </div>
+
     </div>
 
   </div>
@@ -874,6 +964,7 @@
     function txTypeMeta(type) {
       const map = {
         out: { label: "صرف / بيع", badge: "bg-rose-100 text-rose-700", sign: -1 },
+        custody: { label: "عُهدة / آجل", badge: "bg-amber-100 text-amber-900", sign: -1 },
         in: { label: "وارد للمخزن", badge: "bg-emerald-100 text-emerald-700", sign: 1 },
         return: { label: "مرتجع", badge: "bg-sky-100 text-sky-700", sign: 1 },
         adjust: { label: "تسوية جرد", badge: "bg-amber-100 text-amber-800", sign: 1 }
@@ -952,7 +1043,7 @@
           const rec = map[item.productId];
           if (!rec) continue;
           const q = Number(item.qty || 0);
-          if (tx.type === "out") {
+          if (tx.type === "out" || tx.type === "custody") {
             rec.outQty += Math.abs(q);
             rec.current -= Math.abs(q);
           } else if (tx.type === "in") {
@@ -988,6 +1079,7 @@
       products: ["المنتجات والأرصدة", "إدارة الأصناف والكميات وتنبيهات النواقص"],
       transactions: ["سجل الحركات والأذون", "متابعة وطباعة كافة أذون الصرف والوارد"],
       companies: ["الشركات والعملاء", "دليل الجهات وكشوف المسحوبات لكل شركة"],
+      custody: ["عُهد العملاء (آجل)", "متابعة البضاعة المسلمة للعملاء وتحصيلها للخزنة"],
       finance: ["الخزنة والأرباح", "تصفية تكلفة المنتج للخزنة وحساب صافي الأرباح"],
       reports: ["التقارير والنسخ الاحتياطي", "تصدير Excel وطباعة الجرد وإعدادات المخزن"]
     };
@@ -1015,6 +1107,7 @@
       if (tabName === "transactions") renderTransactions();
       if (tabName === "companies") renderCompanies();
       if (tabName === "finance") renderFinance();
+      if (tabName === "custody") renderCustody();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -1052,6 +1145,7 @@
       renderTransactions();
       renderCompanies();
       renderFinance();
+      renderCustody();
     }
 
     function updateLowStockBadge() {
@@ -1392,13 +1486,14 @@
           out: "border-rose-500 bg-rose-50 text-rose-700",
           in: "border-emerald-500 bg-emerald-50 text-emerald-700",
           return: "border-sky-500 bg-sky-50 text-sky-700",
-          adjust: "border-amber-500 bg-amber-50 text-amber-800"
+          adjust: "border-amber-500 bg-amber-50 text-amber-800",
+          custody: "border-amber-600 bg-amber-100 text-amber-950"
         };
         btn.className = `tx-type-btn border-2 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition ${active ? colorMap[type] : "border-slate-200 bg-white text-slate-600"}`;
       });
 
       $("tx-adjust-dir-wrap").classList.toggle("hidden", type !== "adjust");
-      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ" }[type] || "TX";
+      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS" }[type] || "TX";
       $("tx-voucher-preview").textContent = `رقم الإذن: ${prefix}-${todayISO().replace(/-/g, "")}-XXX`;
       updateAvailHint();
     }
@@ -1460,7 +1555,7 @@
 
       const currentBal = getProductBalance(pid);
       let signedDelta = rawQty;
-      if (state.txType === "out") signedDelta = -rawQty;
+      if (state.txType === "out" || state.txType === "custody") signedDelta = -rawQty;
       else if (state.txType === "adjust") signedDelta = rawQty * Number($("tx-adjust-dir").value || 1);
 
       // Check existing line for same product
@@ -1573,6 +1668,9 @@
           unitPrice: Number(l.unitPrice || 0),
           unitCost: Number(l.unitCost || 0)
         })),
+        collectedQty: 0,
+        collectedAmount: 0,
+        custodyStatus: state.txType === "custody" ? "pending" : "settled",
         createdAtMs: Date.now(),
         createdAt: serverTimestamp()
       };
@@ -2278,12 +2376,16 @@
       let totalProfit = 0;
 
       for (const tx of state.transactions) {
-        if (tx.type !== "out" && tx.type !== "return") continue;
-        const sign = tx.type === "out" ? 1 : -1;
-        for (const it of (tx.items || [])) {
+        if (tx.type !== "out" && tx.type !== "return" && tx.type !== "custody") continue;
+        const items = tx.items || [];
+        const totalTxQty = items.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0) || 1;
+        const ratio = tx.type === "custody" ? Math.min(1, Number(tx.collectedQty || 0) / totalTxQty) : 1;
+        if (tx.type === "custody" && ratio <= 0) continue;
+        const sign = tx.type === "return" ? -1 : 1;
+        for (const it of items) {
           const p = prodMap[it.productId];
           const r = rows[it.productId];
-          const q = Math.abs(Number(it.qty || 0));
+          const q = Math.abs(Number(it.qty || 0)) * ratio;
           const costUnit = Number(it.unitCost ?? p?.costPrice ?? 0);
           const sellUnit = Number(it.unitPrice ?? p?.price ?? costUnit);
           const lineCost = sign * q * costUnit;
@@ -2346,6 +2448,148 @@
       const rows = fin.rows.map((r) => [r.name, r.netOutQty, r.costPrice, r.sellPrice, Math.round(r.vaultCost), Math.round(r.salesTotal), Math.round(r.profit)]);
       downloadCSV(`تصفية-الأرباح-والخزنة-${todayISO()}.csv`, headers, rows);
       showToast("تم تحميل تقرير الأرباح والخزنة (CSV)");
+    };
+
+
+    // ==================== CUSTODY / DEFERRED RECEIVABLES ENGINE ====================
+    window.openNewCustodyPreset = function() {
+      window.openTab("new-tx");
+      setTxType("custody");
+    };
+
+    function computeCustodySummary() {
+      const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+      let pendingUnits = 0;
+      let pendingAmount = 0;
+      let collectedAmount = 0;
+      const records = [];
+
+      for (const tx of state.transactions) {
+        if (tx.type !== "custody") continue;
+        const items = tx.items || [];
+        const totalQty = items.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
+        const totalValue = items.reduce((a, i) => {
+          const p = prodMap[i.productId];
+          const unitPrice = Number(i.unitPrice ?? p?.price ?? p?.costPrice ?? 0);
+          return a + Math.abs(Number(i.qty || 0)) * unitPrice;
+        }, 0);
+
+        const colQty = Math.min(totalQty, Number(tx.collectedQty || 0));
+        const remQty = Math.max(0, totalQty - colQty);
+        const colAmt = Number(tx.collectedAmount || 0);
+        const remAmt = Math.max(0, totalValue - colAmt);
+
+        pendingUnits += remQty;
+        pendingAmount += remAmt;
+        collectedAmount += colAmt;
+
+        records.push({ tx, totalQty, colQty, remQty, totalValue, colAmt, remAmt });
+      }
+
+      records.sort((a, b) => (b.remQty - a.remQty) || (b.tx.createdAtMs || 0) - (a.tx.createdAtMs || 0));
+      return { pendingUnits, pendingAmount, collectedAmount, records };
+    }
+
+    window.renderCustody = function() {
+      const sum = computeCustodySummary();
+      const badge = $("badge-custody");
+      const activeCount = sum.records.filter((r) => r.remQty > 0 || r.remAmt > 0.5).length;
+      if (badge) {
+        if (activeCount > 0) { badge.textContent = activeCount; badge.classList.remove("hidden"); }
+        else badge.classList.add("hidden");
+      }
+
+      if ($("dash-custody-units")) $("dash-custody-units").textContent = formatNum(sum.pendingUnits);
+      if ($("dash-custody-amount")) $("dash-custody-amount").textContent = `${formatNum(Math.round(sum.pendingAmount))} ج.م`;
+
+      if ($("cust-total-units")) $("cust-total-units").textContent = formatNum(sum.pendingUnits);
+      if ($("cust-total-due")) $("cust-total-due").textContent = `${formatNum(Math.round(sum.pendingAmount))} ج.م`;
+      if ($("cust-total-collected")) $("cust-total-collected").textContent = `${formatNum(Math.round(sum.collectedAmount))} ج.م`;
+
+      const list = $("custody-list");
+      if (!list) return;
+      if (sum.records.length === 0) {
+        list.innerHTML = "";
+        $("custody-empty").classList.remove("hidden");
+        return;
+      }
+      $("custody-empty").classList.add("hidden");
+
+      list.innerHTML = sum.records.map((r) => {
+        const { tx, totalQty, colQty, remQty, remAmt } = r;
+        const settled = remQty === 0 && remAmt <= 0.5;
+        const itemsText = (tx.items || []).map((i) => `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))})`).join("، ");
+        return `
+          <div class="bg-white rounded-2xl p-4 border ${settled ? "border-emerald-200 bg-emerald-50/20" : "border-amber-200"} shadow-sm space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${settled ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">
+                  ${settled ? "تم التحصيل بالكامل" : "معلق عند العميل"}
+                </span>
+                <span class="font-bold text-slate-900 text-sm">${esc(getCompanyName(tx.companyId, tx.companyName))}</span>
+                <span class="font-mono text-xs text-slate-400">${esc(tx.voucherNo)} • ${esc(tx.date)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${!settled ? `<button onclick="openCollectModal('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">تحصيل الآن</button>` : ""}
+                <button onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">الإذن</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600">${itemsText}</div>
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-center">
+              <div><span class="text-slate-400">إجمالي القطع:</span> <strong>${formatNum(totalQty)}</strong></div>
+              <div><span class="text-slate-400">المحصّل:</span> <strong class="text-emerald-700">${formatNum(colQty)}</strong> (${formatNum(Math.round(r.colAmt))} ج.م)</div>
+              <div><span class="text-slate-400">المتبقي:</span> <strong class="text-rose-700">${formatNum(remQty)}</strong> (${formatNum(Math.round(remAmt))} ج.م)</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.openCollectModal = function(txId) {
+      const sum = computeCustodySummary();
+      const rec = sum.records.find((r) => r.tx.id === txId);
+      if (!rec) return;
+      $("collect-tx-id").value = txId;
+      $("collect-summary").innerHTML = `
+        <div><strong>العميل / الشركة:</strong> ${esc(getCompanyName(rec.tx.companyId, rec.tx.companyName))} (${esc(rec.tx.voucherNo)})</div>
+        <div><strong>المتبقي عنده:</strong> ${formatNum(rec.remQty)} قطعة — <strong>المستحق:</strong> ${formatNum(Math.round(rec.remAmt))} ج.م</div>
+      `;
+      $("collect-qty").max = rec.remQty;
+      $("collect-qty").value = rec.remQty;
+      $("collect-amount").value = Math.round(rec.remAmt);
+      $("collect-notes").value = "";
+      openModal("modal-collect");
+    };
+
+    window.handleCollectSubmit = async function(e) {
+      e.preventDefault();
+      const txId = $("collect-tx-id").value;
+      const sum = computeCustodySummary();
+      const rec = sum.records.find((r) => r.tx.id === txId);
+      if (!rec) return;
+
+      const addQty = Math.max(0, Math.min(rec.remQty, Number($("collect-qty").value || 0)));
+      const addAmt = Math.max(0, Number($("collect-amount").value || 0));
+      if (addQty <= 0 && addAmt <= 0) return;
+
+      const newColQty = rec.colQty + addQty;
+      const newColAmt = rec.colAmt + addAmt;
+      const isDone = newColQty >= rec.totalQty && addAmt >= rec.remAmt - 0.5;
+
+      try {
+        await updateDoc(doc(db, COL_TRANSACTIONS, txId), {
+          collectedQty: newColQty,
+          collectedAmount: newColAmt,
+          custodyStatus: isDone ? "settled" : "partial",
+          lastCollectionNote: $("collect-notes").value.trim(),
+          updatedAt: serverTimestamp()
+        });
+        showToast("تم تسجيل التحصيل وترحيل المبلغ للخزنة والأرباح");
+        closeModals();
+      } catch (err) {
+        showFirebaseError(err);
+        showToast("فشل تسجيل التحصيل", "error");
+      }
     };
 
     // ==================== START FIREBASE REALTIME SYNC ====================
