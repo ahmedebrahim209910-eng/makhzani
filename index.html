@@ -269,8 +269,8 @@
             </div>
           </div>
 
-          <!-- Financial Summary Strip (Vault Cost vs Net Profit) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+          <!-- Financial Summary Strip (Vault Cost, Sales, Expenses & Net Profit) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <div class="text-xs text-slate-300 font-semibold">رأس مال الخزنة (تكلفة المباع)</div>
               <div id="dash-vault-cost" class="text-2xl font-extrabold text-sky-400 mt-1">0 ج.م</div>
@@ -281,30 +281,43 @@
               <div id="dash-sales-total" class="text-2xl font-extrabold text-slate-900 mt-1">0 ج.م</div>
               <p class="text-[11px] text-slate-400 mt-0.5">بعد خصم المرتجعات</p>
             </div>
+            <div onclick="openTab('finance')" class="cursor-pointer bg-white rounded-2xl p-4 border border-purple-200 hover:border-purple-400 shadow-sm transition">
+              <div class="text-xs text-purple-700 font-bold">مصروفات + هدايا وتستر</div>
+              <div id="dash-expenses-total" class="text-2xl font-extrabold text-purple-700 mt-1">0 ج.م</div>
+              <p id="dash-expenses-sub" class="text-[11px] text-slate-400 mt-0.5">مصروفات: 0 • هدايا/تستر: 0</p>
+            </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-              <div class="text-xs text-slate-500 font-semibold">صافي الأرباح المحققة</div>
+              <div class="text-xs text-slate-500 font-semibold">صافي الأرباح (بعد المصروفات)</div>
               <div id="dash-net-profit" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</div>
-              <p class="text-[11px] text-slate-400 mt-0.5">المبيعات ناقص تكلفة المباع</p>
+              <p id="dash-profit-sub" class="text-[11px] text-slate-400 mt-0.5">المبيعات ناقص التكلفة والمصروفات</p>
             </div>
           </div>
 
           <!-- Quick Action Buttons -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button onclick="openNewTxPreset('out')" class="bg-rose-600 hover:bg-rose-700 text-white rounded-xl py-3 px-4 font-bold text-xs md:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
-              <span>تسجيل صرف / بيع</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <button onclick="openNewTxPreset('out')" class="bg-rose-600 hover:bg-rose-700 text-white rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+              <span>صرف / بيع</span>
             </button>
-            <button onclick="openNewTxPreset('in')" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-3 px-4 font-bold text-xs md:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>تسجيل وارد للمخزن</span>
+            <button onclick="openNewTxPreset('in')" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>وارد للمخزن</span>
             </button>
-            <button onclick="openProductModal()" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-3 px-4 font-bold text-xs md:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span>إضافة منتج جديد</span>
+            <button onclick="openNewTxPreset('gift')" class="bg-pink-600 hover:bg-pink-700 text-white rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
+              <span>هدايا / تستر</span>
             </button>
-            <button onclick="openCompanyModal()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl py-3 px-4 font-bold text-xs md:text-sm flex items-center justify-center gap-2 shadow-sm transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
-              <span>إضافة شركة / عميل</span>
+            <button onclick="openNewTxPreset('expense')" class="bg-purple-700 hover:bg-purple-800 text-white rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <span>مصروفات شركة</span>
+            </button>
+            <button onclick="openProductModal()" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>منتج جديد</span>
+            </button>
+            <button onclick="openCompanyModal()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl py-3 px-3 font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+              <span>شركة / عميل</span>
             </button>
           </div>
 
@@ -369,21 +382,27 @@
             <!-- Transaction Type Tabs -->
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-2">1. اختر نوع الحركة</label>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="tx-type-selector">
-                <button type="button" data-txtype="out" class="tx-type-btn border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2" id="tx-type-selector">
+                <button type="button" data-txtype="out" class="tx-type-btn sm:col-span-3 border-2 border-rose-500 bg-rose-50 text-rose-700 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
                   صرف / بيع (-)
                 </button>
-                <button type="button" data-txtype="in" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                <button type="button" data-txtype="in" class="tx-type-btn sm:col-span-3 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
                   وارد للمخزن (+)
                 </button>
-                <button type="button" data-txtype="return" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                <button type="button" data-txtype="return" class="tx-type-btn sm:col-span-3 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
                   مرتجع من عميل (+)
                 </button>
-                <button type="button" data-txtype="adjust" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                <button type="button" data-txtype="adjust" class="tx-type-btn sm:col-span-3 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
                   تسوية جرد (+/-)
                 </button>
-                <button type="button" data-txtype="custody" class="tx-type-btn border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition col-span-2 sm:col-span-4">
-                  تسليم عُهدة / آجل لعميل (يخصم من المخزن وينتظر التحصيل)
+                <button type="button" data-txtype="custody" class="tx-type-btn col-span-2 sm:col-span-4 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                  تسليم عُهدة / آجل لعميل
+                </button>
+                <button type="button" data-txtype="gift" class="tx-type-btn col-span-2 sm:col-span-4 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                  هدايا / تستر / للبيت (-)
+                </button>
+                <button type="button" data-txtype="expense" class="tx-type-btn col-span-2 sm:col-span-4 border-2 border-slate-200 bg-white text-slate-600 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition">
+                  مصروفات شركة (- من الأرباح)
                 </button>
               </div>
             </div>
@@ -411,8 +430,32 @@
               </div>
             </div>
 
-            <!-- Add Item Row -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <!-- Gift / Tester / Personal Draw Purpose Panel (Shown only when type === "gift") -->
+            <div id="tx-gift-reason-wrap" class="hidden bg-pink-50 border border-pink-200 rounded-2xl p-4 space-y-3">
+              <div>
+                <span class="text-xs font-extrabold text-pink-900">تفاصيل خروج الهدايا / التستر / الاستخدام الشخصي</span>
+                <p class="text-[11px] text-pink-700 mt-0.5">تُخصم الكمية من المخزون، وتُحسب بسعر التكلفة/الجملة وتُخصم تلقائياً من صافي الأرباح (بدون حسابها كمبيعات)</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-pink-900 mb-1">الغرض / التصنيف *</label>
+                  <select id="tx-gift-reason" class="w-full rounded-xl border border-pink-300 bg-white px-3 py-2.5 text-sm font-bold text-pink-950 focus:border-pink-600 outline-none">
+                    <option value="هدية بلوجر / دعاية">هدية بلوجر / دعاية</option>
+                    <option value="تستر / عينات عرض">تستر / عينات عرض</option>
+                    <option value="استخدام شخصي / للبيت">استخدام شخصي / للبيت</option>
+                    <option value="هدية لعميل">هدية لعميل</option>
+                    <option value="أخرى">أخرى</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-pink-900 mb-1">اسم المستلم / التفصيل (اختياري)</label>
+                  <input id="tx-gift-recipient" type="text" placeholder="مثال: اسم البلوجر، تستر المكتب، للبيت..." class="w-full rounded-xl border border-pink-300 bg-white px-3 py-2.5 text-sm focus:border-pink-600 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Item Row (Products) -->
+            <div id="tx-product-builder-wrap" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-700">3. أضف المنتجات والكميات لهذا الإذن</span>
                 <button type="button" onclick="openProductModal(true)" class="text-xs font-bold text-emerald-600 hover:underline">+ منتج جديد غير مسجل</button>
@@ -440,7 +483,7 @@
                 </div>
 
                 <div class="md:col-span-2">
-                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">سعر الوحدة (المستحق / البيع)</label>
+                  <label id="tx-item-price-label" class="block text-[11px] font-semibold text-slate-500 mb-1">سعر الوحدة (المستحق / البيع)</label>
                   <input id="tx-item-price" type="number" min="0" step="0.01" placeholder="تلقائي" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-emerald-500 outline-none" />
                 </div>
 
@@ -453,8 +496,8 @@
               </div>
             </div>
 
-            <!-- Cart / Items Table -->
-            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <!-- Cart / Items Table (Products) -->
+            <div id="tx-product-table-wrap" class="border border-slate-200 rounded-2xl overflow-hidden">
               <div class="overflow-x-auto">
                 <table class="w-full text-sm text-right">
                   <thead class="bg-slate-100 text-slate-600 text-xs font-bold">
@@ -477,6 +520,60 @@
               </div>
             </div>
 
+            <!-- Company Expense Builder (Shown only when type === "expense") -->
+            <div id="tx-expense-builder-wrap" class="hidden space-y-4">
+              <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span class="text-xs font-extrabold text-purple-900">3. بيانات مصروفات الشركة (تُخصم مباشرة من صافي الأرباح)</span>
+                    <p class="text-[11px] text-purple-700 mt-0.5">لا تؤثر على أرصدة المخزون — يمكنك حفظ مصروف واحد فوراً أو إضافة أكثر من بند في نفس الإذن</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                  <div class="md:col-span-6">
+                    <label class="block text-[11px] font-bold text-purple-900 mb-1">بند المصروف / الوصف *</label>
+                    <input id="tx-expense-title" type="text" list="expense-suggestions" placeholder="مثال: إيجار، مرتبات، إعلانات، شحن، كهرباء..." class="w-full rounded-xl border border-purple-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-purple-600 outline-none" />
+                    <datalist id="expense-suggestions">
+                      <option value="إيجار المكتب"></option>
+                      <option value="مرتبات الموظفين"></option>
+                      <option value="إعلانات وتسويق"></option>
+                      <option value="شحن وتوصيل"></option>
+                      <option value="كهرباء وإنترنت ومرافق"></option>
+                      <option value="تغليف وكراتين ومطبوعات"></option>
+                      <option value="مصاريف نثرية ومكتب"></option>
+                      <option value="صيانة ومستلزمات"></option>
+                    </datalist>
+                  </div>
+                  <div class="md:col-span-3">
+                    <label class="block text-[11px] font-bold text-purple-900 mb-1">المبلغ (ج.م) *</label>
+                    <input id="tx-expense-amount" type="number" min="0.01" step="0.01" placeholder="0" class="w-full rounded-xl border border-purple-300 bg-white px-3 py-2.5 text-sm font-extrabold text-purple-900 focus:border-purple-600 outline-none" />
+                  </div>
+                  <div class="md:col-span-3">
+                    <button type="button" onclick="addExpenseLineItem()" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-1.5">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                      <span>إضافة بند آخر</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="tx-expense-table-wrap" class="hidden border border-purple-200 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-right">
+                    <thead class="bg-purple-100/70 text-purple-900 text-xs font-bold">
+                      <tr>
+                        <th class="py-3 px-4">#</th>
+                        <th class="py-3 px-4">بند المصروف</th>
+                        <th class="py-3 px-4 text-center">المبلغ (ج.م)</th>
+                        <th class="py-3 px-4 w-16 text-center">حذف</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tx-expense-lines-tbody" class="divide-y divide-purple-100 bg-white"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
             <!-- Notes & Submit -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
               <div class="md:col-span-2">
@@ -486,7 +583,7 @@
               <div>
                 <button type="button" id="btn-save-tx" onclick="saveTransaction()" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span>حفظ الإذن وتحديث المخزون</span>
+                  <span id="btn-save-tx-label">حفظ الإذن وتحديث المخزون</span>
                 </button>
               </div>
             </div>
@@ -550,6 +647,8 @@
               <option value="in">وارد للمخزن</option>
               <option value="return">مرتجع</option>
               <option value="custody">عُهدة / آجل</option>
+              <option value="gift">هدايا / تستر / للبيت</option>
+              <option value="expense">مصروفات شركة</option>
               <option value="adjust">تسوية جرد</option>
             </select>
             <select id="tx-filter-company" onchange="renderTransactions()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none">
@@ -621,21 +720,31 @@
 
         <!-- ==================== FINANCE & TREASURY VIEW ==================== -->
         <section id="view-finance" class="tab-view hidden space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
               <div class="text-xs text-slate-300 font-semibold">رصيد الخزنة (تكلفة المباع)</div>
               <div id="fin-vault-cost" class="text-2xl font-extrabold text-sky-400 mt-1">0 ج.م</div>
-              <p class="text-[11px] text-slate-400 mt-0.5">سعر التكلفة/الجملة للبضاعة الخارجة</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">سعر التكلفة/الجملة للبضاعة المباعة</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
               <div class="text-xs text-slate-500 font-semibold">إجمالي قيمة المبيعات</div>
               <div id="fin-sales" class="text-2xl font-extrabold text-slate-900 mt-1">0 ج.م</div>
               <p class="text-[11px] text-slate-400 mt-0.5">بعد خصم المرتجعات</p>
             </div>
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-              <div class="text-xs text-slate-500 font-semibold">صافي الربح (بعد التكلفة)</div>
+            <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+              <div class="text-xs text-slate-500 font-semibold">صافي الربح (بعد المصروفات والهدايا)</div>
               <div id="fin-profit" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ج.م</div>
-              <p id="fin-margin" class="text-[11px] text-slate-400 mt-0.5">هامش الربح: 0%</p>
+              <p id="fin-margin" class="text-[11px] text-slate-400 mt-0.5">قبل الخصم: 0 ج.م • هامش: 0%</p>
+            </div>
+            <div class="bg-purple-50 rounded-2xl p-4 border border-purple-200 shadow-sm">
+              <div class="text-xs text-purple-800 font-bold">مصروفات الشركة</div>
+              <div id="fin-expenses" class="text-2xl font-extrabold text-purple-700 mt-1">0 ج.م</div>
+              <p id="fin-expenses-count" class="text-[11px] text-purple-600 mt-0.5">0 إذن مصروف (تُخصم من الربح)</p>
+            </div>
+            <div class="bg-pink-50 rounded-2xl p-4 border border-pink-200 shadow-sm">
+              <div class="text-xs text-pink-800 font-bold">تكلفة الهدايا والتستر والبيت</div>
+              <div id="fin-gifts-cost" class="text-2xl font-extrabold text-pink-700 mt-1">0 ج.م</div>
+              <p id="fin-gifts-count" class="text-[11px] text-pink-700 mt-0.5">0 قطعة (تُخصم بسعر التكلفة من الربح)</p>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
               <div class="text-xs text-slate-500 font-semibold">قيمة المخزون الحالي (تكلفة)</div>
@@ -648,7 +757,7 @@
             <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 class="font-extrabold text-base text-slate-900">تصفية الأرباح وتكلفة الخزنة حسب الصنف</h3>
-                <p class="text-xs text-slate-500">مقارنة سعر التكلفة/الجملة مع سعر البيع الفعلي لكل منتج</p>
+                <p class="text-xs text-slate-500">مقارنة سعر التكلفة/الجملة مع سعر البيع الفعلي لكل منتج (مجمل الربح قبل مصروفات الشركة)</p>
               </div>
               <button onclick="exportFinanceCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition self-start sm:self-auto">تصدير تقرير الأرباح (CSV)</button>
             </div>
@@ -662,10 +771,68 @@
                     <th class="py-3 px-4 text-center">سعر البيع</th>
                     <th class="py-3 px-4 text-center">رصيد الخزنة (تكلفة)</th>
                     <th class="py-3 px-4 text-center">إجمالي البيع</th>
-                    <th class="py-3 px-4 text-center">صافي الربح</th>
+                    <th class="py-3 px-4 text-center">مجمل الربح</th>
                   </tr>
                 </thead>
                 <tbody id="finance-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Company Expenses Ledger Table -->
+          <div class="bg-white rounded-2xl border border-purple-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-purple-50/40">
+              <div>
+                <h3 class="font-extrabold text-base text-purple-950">سجل مصروفات الشركة (مخصومة من الأرباح)</h3>
+                <p class="text-xs text-purple-700">كل مصروف يتسجل هنا بيتخصم تلقائياً من صافي الأرباح</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openNewTxPreset('expense')" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ تسجيل مصروف شركة</button>
+                <button onclick="exportExpensesCSV()" class="bg-white hover:bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">تصدير المصروفات (CSV)</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">التاريخ</th>
+                    <th class="py-3 px-4">رقم الإذن</th>
+                    <th class="py-3 px-4">بند المصروف</th>
+                    <th class="py-3 px-4 hidden sm:table-cell">الجهة / ملاحظات</th>
+                    <th class="py-3 px-4 text-center">المبلغ (ج.م)</th>
+                    <th class="py-3 px-4 text-center">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-expenses-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Gifts, Testers & Personal Draws Ledger Table -->
+          <div class="bg-white rounded-2xl border border-pink-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-pink-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-pink-50/40">
+              <div>
+                <h3 class="font-extrabold text-base text-pink-950">سجل الهدايا والتستر والاستخدام الشخصي</h3>
+                <p class="text-xs text-pink-700">بلوجرز، عينات وتستر، هدايا عملاء، أو مسحوبات للبيت — مخصومة من المخزون ومن الربح بسعر التكلفة</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openNewTxPreset('gift')" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ تسجيل هدية / تستر</button>
+                <button onclick="exportGiftsCSV()" class="bg-white hover:bg-pink-50 text-pink-800 border border-pink-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">تصدير الهدايا والتستر (CSV)</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right">
+                <thead class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">التاريخ</th>
+                    <th class="py-3 px-4">الغرض / المستلم</th>
+                    <th class="py-3 px-4">المنتجات والكميات</th>
+                    <th class="py-3 px-4 text-center">القطع</th>
+                    <th class="py-3 px-4 text-center">التكلفة (مخصومة من الربح)</th>
+                    <th class="py-3 px-4 text-center">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="finance-gifts-tbody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
@@ -1003,6 +1170,7 @@
       currentTab: "dashboard",
       txType: "out",
       txLines: [],
+      expenseLines: [],
       quickAddCallback: null,
       charts: { movement: null, topOut: null },
       isConnected: false
@@ -1036,7 +1204,9 @@
         custody: { label: "عُهدة / آجل", badge: "bg-amber-100 text-amber-900", sign: -1 },
         in: { label: "وارد للمخزن", badge: "bg-emerald-100 text-emerald-700", sign: 1 },
         return: { label: "مرتجع", badge: "bg-sky-100 text-sky-700", sign: 1 },
-        adjust: { label: "تسوية جرد", badge: "bg-amber-100 text-amber-800", sign: 1 }
+        adjust: { label: "تسوية جرد", badge: "bg-amber-100 text-amber-800", sign: 1 },
+        gift: { label: "هدايا / تستر", badge: "bg-pink-100 text-pink-800", sign: -1 },
+        expense: { label: "مصروفات شركة", badge: "bg-purple-100 text-purple-800", sign: 0 }
       };
       return map[type] || map.out;
     }
@@ -1101,6 +1271,7 @@
           opening: Number(p.openingStock || 0),
           inQty: 0,
           outQty: 0,
+          giftQty: 0,
           returnQty: 0,
           adjustQty: 0,
           current: Number(p.openingStock || 0)
@@ -1114,6 +1285,9 @@
           const q = Number(item.qty || 0);
           if (tx.type === "out" || tx.type === "custody") {
             rec.outQty += Math.abs(q);
+            rec.current -= Math.abs(q);
+          } else if (tx.type === "gift") {
+            rec.giftQty += Math.abs(q);
             rec.current -= Math.abs(q);
           } else if (tx.type === "in") {
             rec.inQty += Math.abs(q);
@@ -1133,6 +1307,39 @@
     function getProductBalance(productId) {
       const map = computeStockMap();
       return map[productId]?.current ?? 0;
+    }
+
+    function getExpenseAmount(tx) {
+      if (tx.type !== "expense") return 0;
+      if (Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0) {
+        return tx.expenseItems.reduce((a, e) => a + Math.max(0, Number(e.amount || 0)), 0);
+      }
+      return Math.max(0, Number(tx.expenseAmount || 0));
+    }
+
+    function getExpenseTitleSummary(tx) {
+      if (Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0) {
+        return tx.expenseItems.map((e) => `${e.title} (${formatNum(Math.round(Number(e.amount || 0)))} ج.م)`).join("، ");
+      }
+      return tx.expenseTitle || "مصروف شركة";
+    }
+
+    function getGiftCost(tx, prodMap) {
+      if (tx.type !== "gift") return 0;
+      return (tx.items || []).reduce((acc, it) => {
+        const p = prodMap[it.productId];
+        const q = Math.abs(Number(it.qty || 0));
+        const c = it.unitCost !== undefined ? Number(it.unitCost) : Number(p?.costPrice || 0);
+        return acc + q * Math.max(0, c);
+      }, 0);
+    }
+
+    function getGiftReasonLabel(tx) {
+      const reason = tx.giftReason || "هدايا / تستر";
+      const rec = (tx.giftRecipient || "").trim();
+      const comp = tx.companyId ? getCompanyName(tx.companyId, tx.companyName) : "";
+      const who = rec || comp;
+      return who ? `${reason} — ${who}` : reason;
     }
 
     function getCompanyName(companyId, fallbackName) {
@@ -1301,17 +1508,33 @@
       } else {
         recEl.innerHTML = sortedTx.map((tx) => {
           const meta = txTypeMeta(tx.type);
+          const isExp = tx.type === "expense";
+          const isGift = tx.type === "gift";
           const totalQ = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
+          const expAmt = isExp ? getExpenseAmount(tx) : 0;
+          const titleText = isExp
+            ? getExpenseTitleSummary(tx)
+            : isGift
+              ? getGiftReasonLabel(tx)
+              : getCompanyName(tx.companyId, tx.companyName);
+          const subText = isExp
+            ? `${esc(tx.voucherNo || "")} • ${esc(tx.date || "")} • خصم من الأرباح`
+            : `${esc(tx.voucherNo || "")} • ${esc(tx.date || "")} • ${(tx.items || []).length} صنف`;
+          const rightVal = isExp
+            ? `<span class="text-purple-700">-${formatNum(Math.round(expAmt))} ج.م</span>`
+            : isGift
+              ? `<span class="text-pink-700">-${formatNum(totalQ)} ق</span>`
+              : formatNum(totalQ);
           return `
             <div onclick="openVoucherModal('${tx.id}')" class="cursor-pointer flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${meta.badge}">${meta.label}</span>
-                  <span class="font-bold text-slate-800 text-xs truncate">${esc(getCompanyName(tx.companyId, tx.companyName))}</span>
+                  <span class="font-bold text-slate-800 text-xs truncate">${esc(titleText)}</span>
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(tx.voucherNo || "")} • ${esc(tx.date || "")} • ${(tx.items || []).length} صنف</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${subText}</div>
               </div>
-              <div class="text-left shrink-0 font-extrabold text-sm text-slate-800">${formatNum(totalQ)}</div>
+              <div class="text-left shrink-0 font-extrabold text-sm text-slate-800">${rightVal}</div>
             </div>
           `;
         }).join("");
@@ -1547,24 +1770,107 @@
     function setTxType(type) {
       state.txType = type;
       state.txLines = [];
+      state.expenseLines = [];
       renderTxLines();
+      renderExpenseLines();
 
       document.querySelectorAll(".tx-type-btn").forEach((btn) => {
         const active = btn.dataset.txtype === type;
+        const isBottomRow = btn.dataset.txtype === "custody" || btn.dataset.txtype === "gift" || btn.dataset.txtype === "expense";
+        const spanCls = isBottomRow ? "col-span-2 sm:col-span-4" : "sm:col-span-3";
         const colorMap = {
           out: "border-rose-500 bg-rose-50 text-rose-700",
           in: "border-emerald-500 bg-emerald-50 text-emerald-700",
           return: "border-sky-500 bg-sky-50 text-sky-700",
           adjust: "border-amber-500 bg-amber-50 text-amber-800",
-          custody: "border-amber-600 bg-amber-100 text-amber-950"
+          custody: "border-amber-600 bg-amber-100 text-amber-950",
+          gift: "border-pink-600 bg-pink-100 text-pink-950",
+          expense: "border-purple-600 bg-purple-100 text-purple-950"
         };
-        btn.className = `tx-type-btn border-2 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition ${active ? colorMap[type] : "border-slate-200 bg-white text-slate-600"}`;
+        btn.className = `tx-type-btn border-2 font-bold py-2.5 px-3 rounded-xl text-xs md:text-sm transition ${spanCls} ${active ? colorMap[type] : "border-slate-200 bg-white text-slate-600"}`;
       });
 
+      const isExpense = type === "expense";
+      const isGift = type === "gift";
       $("tx-adjust-dir-wrap").classList.toggle("hidden", type !== "adjust");
-      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS" }[type] || "TX";
+      $("tx-gift-reason-wrap").classList.toggle("hidden", !isGift);
+      $("tx-product-builder-wrap").classList.toggle("hidden", isExpense);
+      $("tx-product-table-wrap").classList.toggle("hidden", isExpense);
+      $("tx-expense-builder-wrap").classList.toggle("hidden", !isExpense);
+
+      if ($("tx-item-price-label")) {
+        $("tx-item-price-label").textContent = isGift
+          ? "تكلفة الوحدة (سعر الجملة)"
+          : type === "in"
+            ? "سعر التكلفة / الوحدة"
+            : "سعر الوحدة (المستحق / البيع)";
+      }
+
+      const saveBtn = $("btn-save-tx");
+      const saveLabel = $("btn-save-tx-label");
+      if (saveBtn && saveLabel) {
+        if (isExpense) {
+          saveLabel.textContent = "حفظ المصروف وخصمه من الأرباح";
+          saveBtn.className = "w-full bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-white font-extrabold py-3 px-5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2";
+        } else if (isGift) {
+          saveLabel.textContent = "حفظ إذن الهدايا / التستر وتحديث المخزون";
+          saveBtn.className = "w-full bg-pink-600 hover:bg-pink-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2";
+        } else {
+          saveLabel.textContent = "حفظ الإذن وتحديث المخزون";
+          saveBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold py-3 px-5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2";
+        }
+      }
+
+      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS", gift: "GFT", expense: "EXP" }[type] || "TX";
       $("tx-voucher-preview").textContent = `رقم الإذن: ${prefix}-${todayISO().replace(/-/g, "")}-XXX`;
       updateAvailHint();
+    }
+
+    window.addExpenseLineItem = function() {
+      const title = ($("tx-expense-title").value || "").trim();
+      const amount = Number($("tx-expense-amount").value || 0);
+      if (!title) { showToast("اكتب بند المصروف أولاً", "error"); $("tx-expense-title").focus(); return; }
+      if (!amount || amount <= 0) { showToast("أدخل مبلغ المصروف بشكل صحيح", "error"); $("tx-expense-amount").focus(); return; }
+
+      state.expenseLines.push({ title, amount: Math.round(amount * 100) / 100 });
+      $("tx-expense-title").value = "";
+      $("tx-expense-amount").value = "";
+      $("tx-expense-title").focus();
+      renderExpenseLines();
+    };
+
+    window.removeExpenseLine = function(idx) {
+      state.expenseLines.splice(idx, 1);
+      renderExpenseLines();
+    };
+
+    function renderExpenseLines() {
+      const wrap = $("tx-expense-table-wrap");
+      const tbody = $("tx-expense-lines-tbody");
+      if (!wrap || !tbody) return;
+      if (state.expenseLines.length === 0) {
+        wrap.classList.add("hidden");
+        tbody.innerHTML = "";
+        return;
+      }
+      wrap.classList.remove("hidden");
+      const total = state.expenseLines.reduce((a, e) => a + Number(e.amount || 0), 0);
+      tbody.innerHTML = state.expenseLines.map((e, idx) => `
+        <tr>
+          <td class="py-2.5 px-4 text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-bold text-slate-800">${esc(e.title)}</td>
+          <td class="py-2.5 px-4 text-center font-extrabold text-purple-700">${formatNum(Math.round(e.amount))} ج.م</td>
+          <td class="py-2.5 px-4 text-center">
+            <button type="button" onclick="removeExpenseLine(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">حذف</button>
+          </td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-purple-950 text-white font-extrabold">
+          <td class="py-2.5 px-4" colspan="2">إجمالي مصروفات هذا الإذن (${state.expenseLines.length} بند)</td>
+          <td class="py-2.5 px-4 text-center text-amber-300 text-base">${formatNum(Math.round(total))} ج.م</td>
+          <td></td>
+        </tr>
+      `;
     }
 
     document.querySelectorAll(".tx-type-btn").forEach((btn) => {
@@ -1607,8 +1913,8 @@
       hint.textContent = `(المتاح الآن: ${formatNum(bal)})`;
       const prod = state.products.find((p) => p.id === pid);
       if (prod) {
-        const defaultPrice = state.txType === "in"
-          ? (Number(prod.costPrice) > 0 ? prod.costPrice : (prod.price || ""))
+        const defaultPrice = (state.txType === "in" || state.txType === "gift")
+          ? (Number(prod.costPrice) > 0 ? prod.costPrice : (state.txType === "gift" ? 0 : (prod.price || "")))
           : (Number(prod.price) > 0 ? prod.price : (prod.costPrice || ""));
         $("tx-item-price").value = defaultPrice !== "" ? defaultPrice : "";
         $("tx-item-price").placeholder = defaultPrice !== "" ? `${defaultPrice}` : "السعر";
@@ -1627,7 +1933,7 @@
 
       const currentBal = getProductBalance(pid);
       let signedDelta = rawQty;
-      if (state.txType === "out" || state.txType === "custody") signedDelta = -rawQty;
+      if (state.txType === "out" || state.txType === "custody" || state.txType === "gift") signedDelta = -rawQty;
       else if (state.txType === "adjust") signedDelta = rawQty * Number($("tx-adjust-dir").value || 1);
 
       // Sum all existing lines for this product to validate stock accurately across different prices
@@ -1643,14 +1949,20 @@
 
       const rawPriceStr = $("tx-item-price").value;
       const inputPrice = rawPriceStr !== "" ? Number(rawPriceStr) : NaN;
-      const unitPrice = (!Number.isNaN(inputPrice) && inputPrice >= 0)
-        ? inputPrice
-        : Number(state.txType === "in" ? (prod.costPrice || prod.price || 0) : (prod.price || prod.costPrice || 0));
-      const unitCost = Number(prod.costPrice || 0);
+      let unitPrice = 0;
+      let unitCost = Number(prod.costPrice || 0);
+      if (state.txType === "gift") {
+        unitPrice = 0;
+        unitCost = (!Number.isNaN(inputPrice) && inputPrice >= 0) ? inputPrice : Number(prod.costPrice || 0);
+      } else {
+        unitPrice = (!Number.isNaN(inputPrice) && inputPrice >= 0)
+          ? inputPrice
+          : Number(state.txType === "in" ? (prod.costPrice || prod.price || 0) : (prod.price || prod.costPrice || 0));
+      }
 
-      // Merge ONLY if same product AND exact same unitPrice AND same direction; otherwise keep separate row!
+      // Merge ONLY if same product AND exact same unitPrice/unitCost AND same direction; otherwise keep separate row!
       const existingSamePrice = state.txLines.find(
-        (l) => l.productId === pid && Number(l.unitPrice) === Number(unitPrice) && Math.sign(l.signedDelta) === Math.sign(signedDelta)
+        (l) => l.productId === pid && Number(l.unitPrice) === Number(unitPrice) && Number(l.unitCost) === Number(unitCost) && Math.sign(l.signedDelta) === Math.sign(signedDelta)
       );
 
       if (existingSamePrice) {
@@ -1702,7 +2014,8 @@
         const absQty = Math.abs(line.signedDelta);
         const deltaStr = line.signedDelta > 0 ? `+${formatNum(line.signedDelta)}` : `${formatNum(line.signedDelta)}`;
         const deltaColor = line.signedDelta > 0 ? "text-emerald-600" : "text-rose-600";
-        const lineTotal = absQty * Number(line.unitPrice || 0);
+        const displayUnitVal = state.txType === "gift" ? Number(line.unitCost || 0) : Number(line.unitPrice || 0);
+        const lineTotal = absQty * displayUnitVal;
         grandQty += absQty;
         grandAmount += lineTotal;
 
@@ -1711,8 +2024,8 @@
             <td class="py-3 px-4 font-bold text-slate-800">${esc(line.productName)}</td>
             <td class="py-3 px-4 text-slate-500">${formatNum(before)} ${esc(line.unit)}</td>
             <td class="py-3 px-4 font-extrabold ${deltaColor}" dir="ltr">${deltaStr}</td>
-            <td class="py-3 px-4 text-slate-700 font-bold">${formatNum(line.unitPrice || 0)} ج.م</td>
-            <td class="py-3 px-4 text-emerald-700 font-extrabold">${formatNum(Math.round(lineTotal))} ج.م</td>
+            <td class="py-3 px-4 text-slate-700 font-bold">${formatNum(displayUnitVal)} ج.م${state.txType === "gift" ? ' <span class="text-[10px] text-pink-600">(تكلفة)</span>' : ""}</td>
+            <td class="py-3 px-4 ${state.txType === "gift" ? "text-pink-700" : "text-emerald-700"} font-extrabold">${formatNum(Math.round(lineTotal))} ج.م</td>
             <td class="py-3 px-4 font-extrabold text-slate-900">${formatNum(after)} ${esc(line.unit)}</td>
             <td class="py-3 px-4 text-center">
               <button type="button" onclick="removeTxLine(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">حذف</button>
@@ -1735,6 +2048,68 @@
     }
 
     window.saveTransaction = async function() {
+      if (state.txType === "expense") {
+        const pendingTitle = ($("tx-expense-title").value || "").trim();
+        const pendingAmount = Number($("tx-expense-amount").value || 0);
+        const itemsToSave = [...state.expenseLines];
+
+        if (pendingTitle && pendingAmount > 0) {
+          itemsToSave.push({ title: pendingTitle, amount: Math.round(pendingAmount * 100) / 100 });
+        } else if (itemsToSave.length === 0) {
+          if (!pendingTitle && pendingAmount > 0) {
+            itemsToSave.push({ title: "مصروفات شركة", amount: Math.round(pendingAmount * 100) / 100 });
+          } else {
+            showToast("أدخل بند المصروف والمبلغ قبل الحفظ", "error");
+            return;
+          }
+        }
+
+        const totalExpense = itemsToSave.reduce((a, e) => a + Number(e.amount || 0), 0);
+        const btn = $("btn-save-tx");
+        btn.disabled = true;
+
+        const dateStr = $("tx-date").value || todayISO();
+        const countToday = state.transactions.filter((t) => t.date === dateStr && t.type === "expense").length + 1;
+        const voucherNo = `EXP-${dateStr.replace(/-/g, "")}-${String(countToday).padStart(3, "0")}`;
+        const companyId = $("tx-company").value || "";
+        const compObj = state.companies.find((c) => c.id === companyId);
+
+        const payload = {
+          voucherNo,
+          type: "expense",
+          date: dateStr,
+          companyId,
+          companyName: compObj ? compObj.name : "",
+          refNo: $("tx-ref").value.trim(),
+          notes: $("tx-notes").value.trim(),
+          items: [],
+          expenseTitle: itemsToSave.map((e) => e.title).join(" + "),
+          expenseAmount: Math.round(totalExpense * 100) / 100,
+          expenseItems: itemsToSave,
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp()
+        };
+
+        try {
+          const docRef = await addDoc(collection(db, COL_TRANSACTIONS), payload);
+          state.expenseLines = [];
+          $("tx-expense-title").value = "";
+          $("tx-expense-amount").value = "";
+          $("tx-ref").value = "";
+          $("tx-notes").value = "";
+          renderExpenseLines();
+          showToast(`تم تسجيل المصروف (${formatNum(Math.round(totalExpense))} ج.م) وخصمه من الأرباح`);
+          setTimeout(() => window.openVoucherModal(docRef.id), 350);
+        } catch (err) {
+          console.error(err);
+          showFirebaseError(err);
+          showToast("حدث خطأ أثناء حفظ المصروف", "error");
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
       if (state.txLines.length === 0) {
         showToast("أضف منتجاً واحداً على الأقل قبل الحفظ", "error");
         return;
@@ -1758,7 +2133,7 @@
       btn.disabled = true;
 
       const dateStr = $("tx-date").value || todayISO();
-      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS" }[state.txType] || "TX";
+      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS", gift: "GFT" }[state.txType] || "TX";
       const countToday = state.transactions.filter((t) => t.date === dateStr && t.type === state.txType).length + 1;
       const voucherNo = `${prefix}-${dateStr.replace(/-/g, "")}-${String(countToday).padStart(3, "0")}`;
 
@@ -1786,6 +2161,8 @@
         collectedQty: 0,
         collectedAmount: 0,
         custodyStatus: state.txType === "custody" ? "pending" : "settled",
+        giftReason: state.txType === "gift" ? ($("tx-gift-reason")?.value || "هدايا / تستر") : "",
+        giftRecipient: state.txType === "gift" ? ($("tx-gift-recipient")?.value || "").trim() : "",
         collectionHistory: [],
         createdAtMs: Date.now(),
         createdAt: serverTimestamp()
@@ -1796,6 +2173,7 @@
         state.txLines = [];
         $("tx-ref").value = "";
         $("tx-notes").value = "";
+        if ($("tx-gift-recipient")) $("tx-gift-recipient").value = "";
         renderTxLines();
         showToast(`تم حفظ الإذن (${voucherNo}) وتحديث المخزون بنجاح`);
         setTimeout(() => window.openVoucherModal(docRef.id), 350);
@@ -1826,6 +2204,10 @@
             tx.voucherNo,
             tx.refNo,
             tx.notes,
+            tx.expenseTitle,
+            tx.giftReason,
+            tx.giftRecipient,
+            ...(tx.expenseItems || []).map((e) => e.title),
             getCompanyName(tx.companyId, tx.companyName),
             ...(tx.items || []).map((i) => i.productName)
           ].join(" ").toLowerCase();
@@ -1842,15 +2224,29 @@
       }
       $("transactions-empty").classList.add("hidden");
 
+      const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
       container.innerHTML = list.map((tx) => {
         const meta = txTypeMeta(tx.type);
+        const isExp = tx.type === "expense";
+        const isGift = tx.type === "gift";
         const totalQty = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
-        const itemsPreview = (tx.items || []).map((i) => `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))})`).join("، ");
+        const expAmt = isExp ? getExpenseAmount(tx) : 0;
+        const giftCost = isGift ? getGiftCost(tx, prodMap) : 0;
+        const itemsPreview = isExp
+          ? esc(getExpenseTitleSummary(tx))
+          : (tx.items || []).map((i) => `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))})`).join("، ");
+        const borderCls = isExp ? "border-purple-200/90" : isGift ? "border-pink-200/90" : "border-slate-200/80";
+        const titleLine = isExp
+          ? `بند المصروف: ${esc(tx.expenseTitle || "مصروف شركة")}`
+          : isGift
+            ? `الغرض: ${esc(getGiftReasonLabel(tx))}`
+            : `الجهة: ${esc(getCompanyName(tx.companyId, tx.companyName))}`;
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-slate-300 transition">
+          <div class="bg-white rounded-2xl p-4 border ${borderCls} shadow-sm hover:border-slate-300 transition">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${meta.badge}">${meta.label}</span>
+                ${isGift && tx.giftReason ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-pink-50 text-pink-700 border border-pink-200">${esc(tx.giftReason)}</span>` : ""}
                 <span class="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${esc(tx.voucherNo || "-")}</span>
                 <span class="text-xs text-slate-500">${esc(tx.date || "")}</span>
                 ${tx.refNo ? `<span class="text-[11px] text-slate-400">مرجع: ${esc(tx.refNo)}</span>` : ""}
@@ -1863,13 +2259,13 @@
             </div>
             <div class="pt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="space-y-1 min-w-0">
-                <div class="text-sm font-bold text-slate-800">الجهة: ${esc(getCompanyName(tx.companyId, tx.companyName))}</div>
-                <div class="text-xs text-slate-600 leading-relaxed">${itemsPreview}</div>
+                <div class="text-sm font-bold text-slate-800">${titleLine}</div>
+                <div class="text-xs text-slate-600 leading-relaxed">${itemsPreview}${isExp && tx.companyId ? ` • الجهة: ${esc(getCompanyName(tx.companyId, tx.companyName))}` : ""}</div>
                 ${tx.notes ? `<div class="text-[11px] text-slate-400">ملاحظات: ${esc(tx.notes)}</div>` : ""}
               </div>
-              <div class="text-left shrink-0 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                <div class="text-[10px] text-slate-400">إجمالي القطع</div>
-                <div class="font-extrabold text-base text-slate-900">${formatNum(totalQty)}</div>
+              <div class="text-left shrink-0 ${isExp ? "bg-purple-50 border-purple-100" : isGift ? "bg-pink-50 border-pink-100" : "bg-slate-50 border-slate-100"} px-3 py-1.5 rounded-xl border">
+                <div class="text-[10px] ${isExp ? "text-purple-600" : isGift ? "text-pink-600" : "text-slate-400"}">${isExp ? "مخصوم من الربح" : isGift ? `التكلفة: ${formatNum(Math.round(giftCost))} ج.م` : "إجمالي القطع"}</div>
+                <div class="font-extrabold text-base ${isExp ? "text-purple-700" : isGift ? "text-pink-700" : "text-slate-900"}">${isExp ? `-${formatNum(Math.round(expAmt))} ج.م` : isGift ? `${formatNum(totalQty)} قطعة` : formatNum(totalQty)}</div>
               </div>
             </div>
           </div>
@@ -1895,6 +2291,42 @@
       if (!tx) return;
       const meta = txTypeMeta(tx.type);
       const store = state.settings?.storeName || "مخزني";
+      if (tx.type === "expense") {
+        const expItems = Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0
+          ? tx.expenseItems
+          : [{ title: tx.expenseTitle || "مصروف شركة", amount: getExpenseAmount(tx) }];
+        const lines = [
+          `*${store} - إذن مصروفات شركة*`,
+          `رقم الإذن: ${tx.voucherNo}`,
+          `التاريخ: ${tx.date}`,
+          tx.companyId ? `الجهة: ${getCompanyName(tx.companyId, tx.companyName)}` : "",
+          tx.refNo ? `مرجع: ${tx.refNo}` : "",
+          `----------------`,
+          ...expItems.map((e, idx) => `${idx + 1}. ${e.title}: ${formatNum(Math.round(Number(e.amount || 0)))} ج.م`),
+          `----------------`,
+          `الإجمالي المخصوم من الأرباح: ${formatNum(Math.round(getExpenseAmount(tx)))} ج.م`,
+          tx.notes ? `ملاحظات: ${tx.notes}` : ""
+        ].filter(Boolean).join("\n");
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, "_blank");
+        return;
+      }
+      if (tx.type === "gift") {
+        const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+        const giftCost = getGiftCost(tx, prodMap);
+        const lines = [
+          `*${store} - إذن هدايا / تستر / شخصي*`,
+          `رقم الإذن: ${tx.voucherNo}`,
+          `التاريخ: ${tx.date}`,
+          `الغرض: ${getGiftReasonLabel(tx)}`,
+          `----------------`,
+          ...(tx.items || []).map((i, idx) => `${idx + 1}. ${i.productName}: ${formatNum(Math.abs(i.qty))} ${i.unit || "قطعة"}`),
+          `----------------`,
+          `إجمالي التكلفة: ${formatNum(Math.round(giftCost))} ج.م`,
+          tx.notes ? `ملاحظات: ${tx.notes}` : ""
+        ].filter(Boolean).join("\n");
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, "_blank");
+        return;
+      }
       const lines = [
         `*${store} - ${meta.label}*`,
         `رقم الإذن: ${tx.voucherNo}`,
@@ -2064,6 +2496,158 @@
       const meta = txTypeMeta(tx.type);
       const store = state.settings?.storeName || "مخزني";
       const compName = getCompanyName(tx.companyId, tx.companyName);
+
+      if (tx.type === "expense") {
+        const expItems = Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0
+          ? tx.expenseItems
+          : [{ title: tx.expenseTitle || "مصروف شركة", amount: getExpenseAmount(tx) }];
+        const totalExp = getExpenseAmount(tx);
+        const rowsHtml = expItems.map((it, idx) => `
+          <tr class="border-b border-slate-100">
+            <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-800">${esc(it.title)}</td>
+            <td class="py-2.5 px-3 font-extrabold text-purple-700">${formatNum(Math.round(Number(it.amount || 0)))} ج.م</td>
+          </tr>
+        `).join("");
+
+        $("modal-detail-title").textContent = `إذن مصروفات شركة (${tx.voucherNo})`;
+        $("modal-detail-body").innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-purple-50 p-3.5 rounded-xl border border-purple-200 text-xs">
+            <div><div class="text-purple-500">رقم الإذن</div><div class="font-mono font-bold text-slate-800">${esc(tx.voucherNo)}</div></div>
+            <div><div class="text-purple-500">التاريخ</div><div class="font-bold text-slate-800">${esc(tx.date)}</div></div>
+            <div><div class="text-purple-500">النوع</div><div class="font-bold text-purple-800">مصروفات شركة</div></div>
+            <div><div class="text-purple-500">الجهة</div><div class="font-bold text-slate-800">${esc(compName)}</div></div>
+          </div>
+          ${tx.refNo ? `<div class="text-xs text-slate-600"><strong>رقم المرجع / الفاتورة:</strong> ${esc(tx.refNo)}</div>` : ""}
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100 text-xs font-bold text-slate-600">
+                <tr><th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">بند المصروف</th><th class="py-2.5 px-3">المبلغ</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot class="bg-purple-50 font-extrabold text-purple-900">
+                <tr><td colspan="2" class="py-2.5 px-3">إجمالي المصروف (مخصوم من الأرباح)</td><td class="py-2.5 px-3">${formatNum(Math.round(totalExp))} ج.م</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          ${tx.notes ? `<div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 text-xs text-amber-900"><strong>ملاحظات:</strong> ${esc(tx.notes)}</div>` : ""}
+          <div class="flex justify-end gap-2">
+            <button onclick="shareVoucherWhatsApp('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">إرسال ملخص واتساب</button>
+          </div>
+        `;
+
+        $("modal-detail-print-btn").onclick = () => {
+          triggerPrint(`
+            <div style="direction:rtl;font-family:Cairo,sans-serif;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+                <div>
+                  <h1 style="font-size:22px;font-weight:800;margin:0;">${esc(store)}</h1>
+                  <p style="margin:2px 0 0;font-size:13px;color:#475569;">إذن مصروفات شركة</p>
+                </div>
+                <div style="text-align:left;font-size:13px;">
+                  <div><strong>رقم الإذن:</strong> ${esc(tx.voucherNo)}</div>
+                  <div><strong>التاريخ:</strong> ${esc(tx.date)}</div>
+                </div>
+              </div>
+              <table class="print-table">
+                <thead><tr><th>#</th><th>بند المصروف</th><th>المبلغ (ج.م)</th></tr></thead>
+                <tbody>
+                  ${expItems.map((it, idx) => `<tr><td>${idx + 1}</td><td>${esc(it.title)}</td><td><strong>${formatNum(Math.round(Number(it.amount || 0)))} ج.م</strong></td></tr>`).join("")}
+                </tbody>
+                <tfoot><tr><td colspan="2"><strong>الإجمالي المخصوم من الأرباح</strong></td><td><strong>${formatNum(Math.round(totalExp))} ج.م</strong></td></tr></tfoot>
+              </table>
+              ${tx.notes ? `<p style="margin-top:12px;font-size:13px;"><strong>ملاحظات:</strong> ${esc(tx.notes)}</p>` : ""}
+              <div style="display:flex;justify-content:space-between;margin-top:45px;font-size:13px;">
+                <div>توقيع المسؤول: ........................</div>
+                <div>توقيع المستلم: ........................</div>
+              </div>
+            </div>
+          `);
+        };
+
+        openModal("modal-detail");
+        return;
+      }
+
+      if (tx.type === "gift") {
+        const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+        const totalQty = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
+        const totalCost = getGiftCost(tx, prodMap);
+        const rowsHtml = (tx.items || []).map((it, idx) => {
+          const p = prodMap[it.productId];
+          const q = Math.abs(Number(it.qty || 0));
+          const c = it.unitCost !== undefined ? Number(it.unitCost) : Number(p?.costPrice || 0);
+          return `
+            <tr class="border-b border-slate-100">
+              <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-800">${esc(it.productName)}</td>
+              <td class="py-2.5 px-3 font-extrabold text-slate-900">${formatNum(q)} ${esc(it.unit || "قطعة")}</td>
+              <td class="py-2.5 px-3 text-slate-600 font-bold">${formatNum(c)} ج.م</td>
+              <td class="py-2.5 px-3 font-extrabold text-pink-700">${formatNum(Math.round(q * c))} ج.م</td>
+            </tr>
+          `;
+        }).join("");
+
+        $("modal-detail-title").textContent = `إذن هدايا / تستر (${tx.voucherNo})`;
+        $("modal-detail-body").innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-pink-50 p-3.5 rounded-xl border border-pink-200 text-xs">
+            <div><div class="text-pink-500">رقم الإذن</div><div class="font-mono font-bold text-slate-800">${esc(tx.voucherNo)}</div></div>
+            <div><div class="text-pink-500">التاريخ</div><div class="font-bold text-slate-800">${esc(tx.date)}</div></div>
+            <div><div class="text-pink-500">الغرض</div><div class="font-bold text-pink-800">${esc(tx.giftReason || "هدايا / تستر")}</div></div>
+            <div><div class="text-pink-500">المستلم / التفصيل</div><div class="font-bold text-slate-800">${esc(tx.giftRecipient || compName)}</div></div>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100 text-xs font-bold text-slate-600">
+                <tr><th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">اسم الصنف</th><th class="py-2.5 px-3">الكمية</th><th class="py-2.5 px-3">تكلفة الوحدة</th><th class="py-2.5 px-3">إجمالي التكلفة</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+              <tfoot class="bg-pink-50 font-extrabold text-pink-900">
+                <tr><td colspan="2" class="py-2.5 px-3">الإجمالي (مخصوم من المخزون والربح)</td><td class="py-2.5 px-3">${formatNum(totalQty)}</td><td></td><td class="py-2.5 px-3">${formatNum(Math.round(totalCost))} ج.م</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          ${tx.notes ? `<div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 text-xs text-amber-900"><strong>ملاحظات:</strong> ${esc(tx.notes)}</div>` : ""}
+          <div class="flex justify-end gap-2">
+            <button onclick="shareVoucherWhatsApp('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">إرسال ملخص واتساب</button>
+          </div>
+        `;
+
+        $("modal-detail-print-btn").onclick = () => {
+          triggerPrint(`
+            <div style="direction:rtl;font-family:Cairo,sans-serif;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+                <div>
+                  <h1 style="font-size:22px;font-weight:800;margin:0;">${esc(store)}</h1>
+                  <p style="margin:2px 0 0;font-size:13px;color:#475569;">إذن خروج: ${esc(tx.giftReason || "هدايا / تستر")}</p>
+                </div>
+                <div style="text-align:left;font-size:13px;">
+                  <div><strong>رقم الإذن:</strong> ${esc(tx.voucherNo)}</div>
+                  <div><strong>التاريخ:</strong> ${esc(tx.date)}</div>
+                </div>
+              </div>
+              <div style="margin-bottom:12px;font-size:14px;"><strong>المستلم / التفصيل:</strong> ${esc(tx.giftRecipient || compName)}</div>
+              <table class="print-table">
+                <thead><tr><th>#</th><th>اسم الصنف</th><th>الكمية</th><th>تكلفة الوحدة</th><th>الإجمالي</th></tr></thead>
+                <tbody>
+                  ${(tx.items || []).map((it, idx) => {
+                    const p = prodMap[it.productId];
+                    const q = Math.abs(Number(it.qty || 0));
+                    const c = it.unitCost !== undefined ? Number(it.unitCost) : Number(p?.costPrice || 0);
+                    return `<tr><td>${idx + 1}</td><td>${esc(it.productName)}</td><td><strong>${formatNum(q)} ${esc(it.unit || "قطعة")}</strong></td><td>${formatNum(c)} ج.م</td><td>${formatNum(Math.round(q * c))} ج.م</td></tr>`;
+                  }).join("")}
+                </tbody>
+                <tfoot><tr><td colspan="2"><strong>الإجمالي</strong></td><td><strong>${formatNum(totalQty)}</strong></td><td></td><td><strong>${formatNum(Math.round(totalCost))} ج.م</strong></td></tr></tfoot>
+              </table>
+              ${tx.notes ? `<p style="margin-top:12px;font-size:13px;"><strong>ملاحظات:</strong> ${esc(tx.notes)}</p>` : ""}
+            </div>
+          `);
+        };
+
+        openModal("modal-detail");
+        return;
+      }
+
       const totalQty = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
 
       const totalAmount = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)) * Number(i.unitPrice || 0), 0);
@@ -2160,7 +2744,7 @@
           if (it.productId !== productId) continue;
           const q = Number(it.qty || 0);
           let delta = 0;
-          if (tx.type === "out") delta = -Math.abs(q);
+          if (tx.type === "out" || tx.type === "custody" || tx.type === "gift") delta = -Math.abs(q);
           else if (tx.type === "in" || tx.type === "return") delta = Math.abs(q);
           else delta = q;
           running += delta;
@@ -2168,7 +2752,7 @@
             date: tx.date,
             voucherNo: tx.voucherNo,
             typeLabel: txTypeMeta(tx.type).label,
-            company: getCompanyName(tx.companyId, tx.companyName),
+            company: tx.type === "gift" ? getGiftReasonLabel(tx) : getCompanyName(tx.companyId, tx.companyName),
             inVal: delta > 0 ? delta : 0,
             outVal: delta < 0 ? Math.abs(delta) : 0,
             balance: running
@@ -2351,23 +2935,33 @@
 
     window.exportStockCSV = function() {
       const stockMap = computeStockMap();
-      const headers = ["اسم المنتج", "الكود", "التصنيف", "الوحدة", "الرصيد الافتتاحي", "إجمالي الوارد", "إجمالي الصرف", "المرتجع", "الرصيد الحالي", "الحد الأدنى", "السعر"];
+      const headers = ["اسم المنتج", "الكود", "التصنيف", "الوحدة", "الرصيد الافتتاحي", "إجمالي الوارد", "إجمالي الصرف (مبيعات)", "هدايا / تستر / شخصي", "المرتجع", "الرصيد الحالي", "الحد الأدنى", "السعر"];
       const rows = state.products.map((p) => {
         const s = stockMap[p.id] || {};
-        return [p.name, p.sku || "", p.category || "عام", p.unit || "قطعة", s.opening || 0, s.inQty || 0, s.outQty || 0, s.returnQty || 0, s.current || 0, p.minStock || 0, p.price || 0];
+        return [p.name, p.sku || "", p.category || "عام", p.unit || "قطعة", s.opening || 0, s.inQty || 0, s.outQty || 0, s.giftQty || 0, s.returnQty || 0, s.current || 0, p.minStock || 0, p.price || 0];
       });
       downloadCSV(`جرد-المخزون-${todayISO()}.csv`, headers, rows);
       showToast("تم تحميل ملف جرد المخزون (CSV)");
     };
 
     window.exportTransactionsCSV = function() {
-      const headers = ["رقم الإذن", "التاريخ", "نوع الحركة", "الشركة / الجهة", "المنتج", "الكمية", "الوحدة", "رقم مرجعي", "ملاحظات"];
+      const headers = ["رقم الإذن", "التاريخ", "نوع الحركة", "الشركة / الجهة", "المنتج / بند المصروف", "الكمية", "الوحدة / المبلغ", "رقم مرجعي", "ملاحظات"];
       const rows = [];
       for (const tx of state.transactions) {
         const label = txTypeMeta(tx.type).label;
         const comp = getCompanyName(tx.companyId, tx.companyName);
+        if (tx.type === "expense") {
+          const expItems = Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0
+            ? tx.expenseItems
+            : [{ title: tx.expenseTitle || "مصروف شركة", amount: getExpenseAmount(tx) }];
+          for (const e of expItems) {
+            rows.push([tx.voucherNo, tx.date, label, comp, e.title, 1, `${Math.round(Number(e.amount || 0))} ج.م`, tx.refNo || "", tx.notes || ""]);
+          }
+          continue;
+        }
+        const party = tx.type === "gift" ? getGiftReasonLabel(tx) : comp;
         for (const it of (tx.items || [])) {
-          rows.push([tx.voucherNo, tx.date, label, comp, it.productName, it.qty, it.unit || "قطعة", tx.refNo || "", tx.notes || ""]);
+          rows.push([tx.voucherNo, tx.date, label, party, it.productName, it.qty, it.unit || "قطعة", tx.refNo || "", tx.notes || ""]);
         }
       }
       downloadCSV(`سجل-الحركات-${todayISO()}.csv`, headers, rows);
@@ -2563,9 +3157,28 @@
 
       let totalVaultCost = 0;
       let totalSales = 0;
-      let totalProfit = 0;
+      let grossProfit = 0;
+      let totalExpenses = 0;
+      let totalGiftCost = 0;
+      let totalGiftUnits = 0;
+      const expenseRecords = [];
+      const giftRecords = [];
 
       for (const tx of state.transactions) {
+        if (tx.type === "expense") {
+          const amt = getExpenseAmount(tx);
+          totalExpenses += amt;
+          expenseRecords.push({ tx, amount: amt, titleSummary: getExpenseTitleSummary(tx) });
+          continue;
+        }
+        if (tx.type === "gift") {
+          const cost = getGiftCost(tx, prodMap);
+          const units = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
+          totalGiftCost += cost;
+          totalGiftUnits += units;
+          giftRecords.push({ tx, cost, units, reasonLabel: getGiftReasonLabel(tx) });
+          continue;
+        }
         if (tx.type !== "out" && tx.type !== "return" && tx.type !== "custody") continue;
 
         if (tx.type === "custody") {
@@ -2575,7 +3188,7 @@
             const r = rows[s.productId];
             totalVaultCost += s.colCost;
             totalSales += s.colAmt;
-            totalProfit += s.colProfit;
+            grossProfit += s.colProfit;
             if (r) {
               r.netOutQty += s.colQty;
               r.vaultCost += s.colCost;
@@ -2600,7 +3213,7 @@
 
           totalVaultCost += lineCost;
           totalSales += lineSales;
-          totalProfit += lineProfit;
+          grossProfit += lineProfit;
 
           if (r) {
             r.netOutQty += sign * q;
@@ -2611,49 +3224,158 @@
         }
       }
 
+      expenseRecords.sort((a, b) => (b.tx.date || "").localeCompare(a.tx.date || "") || (b.tx.createdAtMs || 0) - (a.tx.createdAtMs || 0));
+      giftRecords.sort((a, b) => (b.tx.date || "").localeCompare(a.tx.date || "") || (b.tx.createdAtMs || 0) - (a.tx.createdAtMs || 0));
+      const totalProfit = grossProfit - totalExpenses - totalGiftCost;
       const totalStockCost = Object.values(rows).reduce((a, r) => a + r.stockCost, 0);
-      return { totalVaultCost, totalSales, totalProfit, totalStockCost, rows: Object.values(rows) };
+      return { totalVaultCost, totalSales, grossProfit, totalExpenses, totalGiftCost, totalGiftUnits, totalProfit, totalStockCost, rows: Object.values(rows), expenseRecords, giftRecords };
     }
 
     window.renderFinance = function() {
       const fin = computeFinanceSummary();
       const margin = fin.totalSales > 0 ? ((fin.totalProfit / fin.totalSales) * 100).toFixed(1) : "0.0";
+      const profitColor = fin.totalProfit >= 0 ? "text-emerald-600" : "text-rose-600";
 
       if ($("dash-vault-cost")) $("dash-vault-cost").textContent = `${formatNum(Math.round(fin.totalVaultCost))} ج.م`;
       if ($("dash-sales-total")) $("dash-sales-total").textContent = `${formatNum(Math.round(fin.totalSales))} ج.م`;
-      if ($("dash-net-profit")) $("dash-net-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
+      if ($("dash-expenses-total")) $("dash-expenses-total").textContent = `${formatNum(Math.round(fin.totalExpenses + fin.totalGiftCost))} ج.م`;
+      if ($("dash-expenses-sub")) $("dash-expenses-sub").textContent = `مصروفات: ${formatNum(Math.round(fin.totalExpenses))} • هدايا/تستر: ${formatNum(Math.round(fin.totalGiftCost))}`;
+      if ($("dash-net-profit")) {
+        $("dash-net-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
+        $("dash-net-profit").className = `text-2xl font-extrabold ${profitColor} mt-1`;
+      }
+      if ($("dash-profit-sub")) {
+        $("dash-profit-sub").textContent = `قبل الخصم: ${formatNum(Math.round(fin.grossProfit))} ج.م`;
+      }
 
       if ($("fin-vault-cost")) $("fin-vault-cost").textContent = `${formatNum(Math.round(fin.totalVaultCost))} ج.م`;
       if ($("fin-sales")) $("fin-sales").textContent = `${formatNum(Math.round(fin.totalSales))} ج.م`;
-      if ($("fin-profit")) $("fin-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
-      if ($("fin-margin")) $("fin-margin").textContent = `هامش الربح: ${margin}%`;
+      if ($("fin-expenses")) $("fin-expenses").textContent = `${formatNum(Math.round(fin.totalExpenses))} ج.م`;
+      if ($("fin-expenses-count")) $("fin-expenses-count").textContent = `${formatNum(fin.expenseRecords.length)} إذن مصروف (تُخصم من الربح)`;
+      if ($("fin-gifts-cost")) $("fin-gifts-cost").textContent = `${formatNum(Math.round(fin.totalGiftCost))} ج.م`;
+      if ($("fin-gifts-count")) $("fin-gifts-count").textContent = `${formatNum(fin.totalGiftUnits)} قطعة في ${formatNum(fin.giftRecords.length)} إذن (بسعر التكلفة)`;
+      if ($("fin-profit")) {
+        $("fin-profit").textContent = `${formatNum(Math.round(fin.totalProfit))} ج.م`;
+        $("fin-profit").className = `text-2xl font-extrabold ${profitColor} mt-1`;
+      }
+      if ($("fin-margin")) $("fin-margin").textContent = `قبل الخصم: ${formatNum(Math.round(fin.grossProfit))} ج.م • هامش: ${margin}%`;
       if ($("fin-stock-cost")) $("fin-stock-cost").textContent = `${formatNum(Math.round(fin.totalStockCost))} ج.م`;
 
       const tbody = $("finance-tbody");
-      if (!tbody) return;
-      if (fin.rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">أضف منتجات وسجّل أذون صرف لتظهر تصفية الخزنة والأرباح</td></tr>`;
-        return;
+      if (tbody) {
+        if (fin.rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">أضف منتجات وسجّل أذون صرف لتظهر تصفية الخزنة والأرباح</td></tr>`;
+        } else {
+          tbody.innerHTML = fin.rows.map((r) => `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-3 px-4 font-bold text-slate-900">${esc(r.name)}</td>
+              <td class="py-3 px-4 text-center font-bold">${formatNum(r.netOutQty)}</td>
+              <td class="py-3 px-4 text-center text-sky-700 font-semibold">${formatNum(r.costPrice)}</td>
+              <td class="py-3 px-4 text-center text-slate-700 font-semibold">${formatNum(r.sellPrice)}</td>
+              <td class="py-3 px-4 text-center font-extrabold text-sky-700">${formatNum(Math.round(r.vaultCost))} ج.م</td>
+              <td class="py-3 px-4 text-center font-bold text-slate-900">${formatNum(Math.round(r.salesTotal))} ج.م</td>
+              <td class="py-3 px-4 text-center font-extrabold ${r.profit >= 0 ? "text-emerald-600" : "text-rose-600"}">${formatNum(Math.round(r.profit))} ج.م</td>
+            </tr>
+          `).join("");
+        }
       }
-      tbody.innerHTML = fin.rows.map((r) => `
-        <tr class="hover:bg-slate-50/80">
-          <td class="py-3 px-4 font-bold text-slate-900">${esc(r.name)}</td>
-          <td class="py-3 px-4 text-center font-bold">${formatNum(r.netOutQty)}</td>
-          <td class="py-3 px-4 text-center text-sky-700 font-semibold">${formatNum(r.costPrice)}</td>
-          <td class="py-3 px-4 text-center text-slate-700 font-semibold">${formatNum(r.sellPrice)}</td>
-          <td class="py-3 px-4 text-center font-extrabold text-sky-700">${formatNum(Math.round(r.vaultCost))} ج.م</td>
-          <td class="py-3 px-4 text-center font-bold text-slate-900">${formatNum(Math.round(r.salesTotal))} ج.م</td>
-          <td class="py-3 px-4 text-center font-extrabold ${r.profit >= 0 ? "text-emerald-600" : "text-rose-600"}">${formatNum(Math.round(r.profit))} ج.م</td>
-        </tr>
-      `).join("");
+
+      const expTbody = $("finance-expenses-tbody");
+      if (expTbody) {
+        if (fin.expenseRecords.length === 0) {
+          expTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">لا توجد مصروفات شركة مسجلة حالياً — اضغط «+ تسجيل مصروف شركة» لإضافة مصروف وخصمه من الأرباح</td></tr>`;
+        } else {
+          expTbody.innerHTML = fin.expenseRecords.map(({ tx, amount, titleSummary }) => `
+            <tr class="hover:bg-purple-50/40">
+              <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${esc(tx.date || "")}</td>
+              <td class="py-3 px-4 font-mono text-xs text-slate-500">${esc(tx.voucherNo || "")}</td>
+              <td class="py-3 px-4 font-bold text-slate-900">${esc(titleSummary)}</td>
+              <td class="py-3 px-4 text-xs text-slate-500 hidden sm:table-cell">${tx.companyId ? esc(getCompanyName(tx.companyId, tx.companyName)) : ""}${tx.companyId && tx.notes ? " • " : ""}${esc(tx.notes || (!tx.companyId ? "-" : ""))}</td>
+              <td class="py-3 px-4 text-center font-extrabold text-purple-700">-${formatNum(Math.round(amount))} ج.م</td>
+              <td class="py-3 px-4 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                  <button onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg transition">عرض</button>
+                  <button onclick="deleteTransaction('${tx.id}')" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold px-2.5 py-1 rounded-lg transition">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `).join("");
+        }
+      }
+
+
+      const giftsTbody = $("finance-gifts-tbody");
+      if (giftsTbody) {
+        if (fin.giftRecords.length === 0) {
+          giftsTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">لا توجد هدايا أو تستر أو مسحوبات شخصية مسجلة حالياً</td></tr>`;
+        } else {
+          giftsTbody.innerHTML = fin.giftRecords.map(({ tx, cost, units, reasonLabel }) => {
+            const itemsTxt = (tx.items || []).map((i) => `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))})`).join("، ");
+            return `
+              <tr class="hover:bg-pink-50/40">
+                <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${esc(tx.date || "")}<div class="font-mono text-[10px] text-slate-400">${esc(tx.voucherNo || "")}</div></td>
+                <td class="py-3 px-4 font-bold text-pink-900 text-xs">${esc(reasonLabel)}</td>
+                <td class="py-3 px-4 text-xs text-slate-700">${itemsTxt}${tx.notes ? `<div class="text-[11px] text-slate-400">${esc(tx.notes)}</div>` : ""}</td>
+                <td class="py-3 px-4 text-center font-extrabold text-slate-800">${formatNum(units)}</td>
+                <td class="py-3 px-4 text-center font-extrabold text-pink-700">-${formatNum(Math.round(cost))} ج.م</td>
+                <td class="py-3 px-4 text-center">
+                  <div class="flex items-center justify-center gap-1.5">
+                    <button onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg transition">عرض</button>
+                    <button onclick="deleteTransaction('${tx.id}')" class="bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-700 text-xs font-bold px-2.5 py-1 rounded-lg transition">حذف</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
     };
 
     window.exportFinanceCSV = function() {
       const fin = computeFinanceSummary();
-      const headers = ["المنتج", "صافي المباع", "تكلفة/جملة الوحدة", "سعر البيع", "رصيد الخزنة (تكلفة)", "إجمالي البيع", "صافي الربح"];
+      const headers = ["المنتج", "صافي المباع", "تكلفة/جملة الوحدة", "سعر البيع", "رصيد الخزنة (تكلفة)", "إجمالي البيع", "الربح"];
       const rows = fin.rows.map((r) => [r.name, r.netOutQty, r.costPrice, r.sellPrice, Math.round(r.vaultCost), Math.round(r.salesTotal), Math.round(r.profit)]);
+      rows.push(["---", "", "", "", "", "", ""]);
+      rows.push(["مجمل الأرباح قبل المصروفات والهدايا", "", "", "", Math.round(fin.totalVaultCost), Math.round(fin.totalSales), Math.round(fin.grossProfit)]);
+      rows.push(["إجمالي مصروفات الشركة", "", "", "", "", "", -Math.round(fin.totalExpenses)]);
+      rows.push(["إجمالي تكلفة الهدايا والتستر والبيت", "", "", "", "", "", -Math.round(fin.totalGiftCost)]);
+      rows.push(["صافي الربح النهائي", "", "", "", "", "", Math.round(fin.totalProfit)]);
       downloadCSV(`تصفية-الأرباح-والخزنة-${todayISO()}.csv`, headers, rows);
       showToast("تم تحميل تقرير الأرباح والخزنة (CSV)");
+    };
+
+    window.exportGiftsCSV = function() {
+      const fin = computeFinanceSummary();
+      const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+      const headers = ["التاريخ", "رقم الإذن", "الغرض", "المستلم / التفصيل", "المنتج", "الكمية", "تكلفة الوحدة", "إجمالي التكلفة", "ملاحظات"];
+      const rows = [];
+      for (const { tx } of fin.giftRecords) {
+        for (const it of (tx.items || [])) {
+          const p = prodMap[it.productId];
+          const q = Math.abs(Number(it.qty || 0));
+          const c = it.unitCost !== undefined ? Number(it.unitCost) : Number(p?.costPrice || 0);
+          rows.push([tx.date || "", tx.voucherNo || "", tx.giftReason || "هدايا / تستر", tx.giftRecipient || "", it.productName, q, c, Math.round(q * c), tx.notes || ""]);
+        }
+      }
+      downloadCSV(`الهدايا-والتستر-والشخصي-${todayISO()}.csv`, headers, rows);
+      showToast("تم تحميل تقرير الهدايا والتستر (CSV)");
+    };
+
+    window.exportExpensesCSV = function() {
+      const fin = computeFinanceSummary();
+      const headers = ["التاريخ", "رقم الإذن", "بند المصروف", "المبلغ (ج.م)", "الجهة", "ملاحظات"];
+      const rows = [];
+      for (const { tx } of fin.expenseRecords) {
+        const comp = tx.companyId ? getCompanyName(tx.companyId, tx.companyName) : "";
+        const expItems = Array.isArray(tx.expenseItems) && tx.expenseItems.length > 0
+          ? tx.expenseItems
+          : [{ title: tx.expenseTitle || "مصروف شركة", amount: getExpenseAmount(tx) }];
+        for (const e of expItems) {
+          rows.push([tx.date || "", tx.voucherNo || "", e.title, Math.round(Number(e.amount || 0)), comp, tx.notes || ""]);
+        }
+      }
+      downloadCSV(`مصروفات-الشركة-${todayISO()}.csv`, headers, rows);
+      showToast("تم تحميل تقرير مصروفات الشركة (CSV)");
     };
 
 
