@@ -440,7 +440,7 @@
                 </div>
 
                 <div class="md:col-span-2">
-                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">سعر الوحدة (اختياري)</label>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">سعر الوحدة (المستحق / البيع)</label>
                   <input id="tx-item-price" type="number" min="0" step="0.01" placeholder="تلقائي" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold focus:border-emerald-500 outline-none" />
                 </div>
 
@@ -462,13 +462,15 @@
                       <th class="py-3 px-4">المنتج</th>
                       <th class="py-3 px-4">الرصيد قبل</th>
                       <th class="py-3 px-4">الكمية</th>
+                      <th class="py-3 px-4">سعر الوحدة</th>
+                      <th class="py-3 px-4">الإجمالي</th>
                       <th class="py-3 px-4">الرصيد بعد</th>
                       <th class="py-3 px-4 w-16 text-center">حذف</th>
                     </tr>
                   </thead>
                   <tbody id="tx-lines-tbody" class="divide-y divide-slate-100 bg-white">
                     <tr>
-                      <td colspan="5" class="py-8 text-center text-slate-400 text-xs">لم يتم إضافة أصناف بعد — اختر المنتج والكمية واضغط "إضافة للإذن"</td>
+                      <td colspan="7" class="py-8 text-center text-slate-400 text-xs">لم يتم إضافة أصناف بعد — اختر المنتج والكمية واضغط "إضافة للإذن"</td>
                     </tr>
                   </tbody>
                 </table>
@@ -795,11 +797,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سعر التكلفة / الجملة (للخزنة)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">سعر التكلفة / الجملة (رصيدي الأساسي)</label>
             <input id="prod-cost" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">سعر البيع (اختياري)</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">سعر البيع الأساسي (المستحق من العميل)</label>
             <input id="prod-price" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
           </div>
           <div>
@@ -864,6 +866,35 @@
         </div>
       </div>
       <div id="modal-detail-body" class="p-5 overflow-y-auto text-sm space-y-4"></div>
+    <!-- 5. Edit Custody Pricing Modal -->
+    <div id="modal-edit-custody" class="modal-box hidden bg-white rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-base text-slate-900">تعديل أسعار العُهدة (المستحق والتكلفة)</h3>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+      </div>
+      <form id="form-edit-custody" onsubmit="handleEditCustodySubmit(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="edit-custody-tx-id" />
+        <div id="edit-custody-header" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700"></div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-slate-100 text-slate-600 font-bold">
+              <tr>
+                <th class="py-2.5 px-3">المنتج</th>
+                <th class="py-2.5 px-3 text-center">الكمية</th>
+                <th class="py-2.5 px-3 text-center">سعر البيع / المستحق للوحدة</th>
+                <th class="py-2.5 px-3 text-center">سعر التكلفة للوحدة</th>
+              </tr>
+            </thead>
+            <tbody id="edit-custody-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="pt-2 flex gap-2 justify-end">
+          <button type="button" onclick="closeModals()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs">حفظ الأسعار وتحديث المستحقات</button>
+        </div>
+      </form>
+    </div>
+
     <!-- 4. Collect Custody Modal -->
     <div id="modal-collect" class="modal-box hidden bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -1537,9 +1568,12 @@
       const bal = getProductBalance(pid);
       hint.textContent = `(المتاح الآن: ${formatNum(bal)})`;
       const prod = state.products.find((p) => p.id === pid);
-      if (prod && !$("tx-item-price").value) {
-        const defaultPrice = state.txType === "in" ? (prod.costPrice || prod.price || "") : (prod.price || prod.costPrice || "");
-        if (defaultPrice) $("tx-item-price").placeholder = `${defaultPrice}`;
+      if (prod) {
+        const defaultPrice = state.txType === "in"
+          ? (Number(prod.costPrice) > 0 ? prod.costPrice : (prod.price || ""))
+          : (Number(prod.price) > 0 ? prod.price : (prod.costPrice || ""));
+        $("tx-item-price").value = defaultPrice !== "" ? defaultPrice : "";
+        $("tx-item-price").placeholder = defaultPrice !== "" ? `${defaultPrice}` : "السعر";
       }
     }
     $("tx-item-product").addEventListener("change", updateAvailHint);
@@ -1604,7 +1638,7 @@
     function renderTxLines() {
       const tbody = $("tx-lines-tbody");
       if (state.txLines.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">لم يتم إضافة أصناف بعد — اختر المنتج والكمية واضغط "إضافة للإذن"</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">لم يتم إضافة أصناف بعد — اختر المنتج والكمية واضغط "إضافة للإذن"</td></tr>`;
         return;
       }
       tbody.innerHTML = state.txLines.map((line, idx) => {
@@ -1612,11 +1646,14 @@
         const after = before + line.signedDelta;
         const deltaStr = line.signedDelta > 0 ? `+${formatNum(line.signedDelta)}` : `${formatNum(line.signedDelta)}`;
         const deltaColor = line.signedDelta > 0 ? "text-emerald-600" : "text-rose-600";
+        const lineTotal = Math.abs(line.signedDelta) * Number(line.unitPrice || 0);
         return `
           <tr>
             <td class="py-3 px-4 font-bold text-slate-800">${esc(line.productName)}</td>
             <td class="py-3 px-4 text-slate-500">${formatNum(before)} ${esc(line.unit)}</td>
             <td class="py-3 px-4 font-extrabold ${deltaColor}" dir="ltr">${deltaStr}</td>
+            <td class="py-3 px-4 text-slate-700 font-bold">${formatNum(line.unitPrice || 0)} ج.م</td>
+            <td class="py-3 px-4 text-emerald-700 font-extrabold">${formatNum(Math.round(lineTotal))} ج.م</td>
             <td class="py-3 px-4 font-extrabold text-slate-900">${formatNum(after)} ${esc(line.unit)}</td>
             <td class="py-3 px-4 text-center">
               <button type="button" onclick="removeTxLine(${idx})" class="text-rose-500 hover:text-rose-700 font-bold text-xs">حذف</button>
@@ -1645,7 +1682,7 @@
       btn.disabled = true;
 
       const dateStr = $("tx-date").value || todayISO();
-      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ" }[state.txType] || "TX";
+      const prefix = { out: "OUT", in: "IN", return: "RET", adjust: "ADJ", custody: "CUS" }[state.txType] || "TX";
       const countToday = state.transactions.filter((t) => t.date === dateStr && t.type === state.txType).length + 1;
       const voucherNo = `${prefix}-${dateStr.replace(/-/g, "")}-${String(countToday).padStart(3, "0")}`;
 
@@ -2470,20 +2507,31 @@
         const totalQty = items.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
         const totalValue = items.reduce((a, i) => {
           const p = prodMap[i.productId];
-          const unitPrice = Number(i.unitPrice ?? p?.price ?? p?.costPrice ?? 0);
+          const savedPrice = Number(i.unitPrice || 0);
+          const unitPrice = savedPrice > 0 ? savedPrice : Number(p?.price ?? p?.costPrice ?? 0);
           return a + Math.abs(Number(i.qty || 0)) * unitPrice;
+        }, 0);
+
+        const totalCost = items.reduce((a, i) => {
+          const p = prodMap[i.productId];
+          const savedCost = Number(i.unitCost || 0);
+          const unitCost = savedCost > 0 ? savedCost : Number(p?.costPrice ?? 0);
+          return a + Math.abs(Number(i.qty || 0)) * unitCost;
         }, 0);
 
         const colQty = Math.min(totalQty, Number(tx.collectedQty || 0));
         const remQty = Math.max(0, totalQty - colQty);
         const colAmt = Number(tx.collectedAmount || 0);
         const remAmt = Math.max(0, totalValue - colAmt);
+        const ratio = totalQty > 0 ? (colQty / totalQty) : 0;
+        const collectedCost = totalCost * ratio;
+        const collectedProfit = colAmt - collectedCost;
 
         pendingUnits += remQty;
         pendingAmount += remAmt;
         collectedAmount += colAmt;
 
-        records.push({ tx, totalQty, colQty, remQty, totalValue, colAmt, remAmt });
+        records.push({ tx, totalQty, colQty, remQty, totalValue, totalCost, colAmt, remAmt, collectedCost, collectedProfit });
       }
 
       records.sort((a, b) => (b.remQty - a.remQty) || (b.tx.createdAtMs || 0) - (a.tx.createdAtMs || 0));
@@ -2518,7 +2566,13 @@
       list.innerHTML = sum.records.map((r) => {
         const { tx, totalQty, colQty, remQty, remAmt } = r;
         const settled = remQty === 0 && remAmt <= 0.5;
-        const itemsText = (tx.items || []).map((i) => `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))})`).join("، ");
+        const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+        const itemsText = (tx.items || []).map((i) => {
+          const p = prodMap[i.productId];
+          const uPrice = Number(i.unitPrice || 0) > 0 ? Number(i.unitPrice) : Number(p?.price || 0);
+          const uCost = Number(i.unitCost || 0) > 0 ? Number(i.unitCost) : Number(p?.costPrice || 0);
+          return `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))}) — بيع: ${formatNum(uPrice)} / تكلفة: ${formatNum(uCost)}`;
+        }).join(" • ");
         return `
           <div class="bg-white rounded-2xl p-4 border ${settled ? "border-emerald-200 bg-emerald-50/20" : "border-amber-200"} shadow-sm space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2529,16 +2583,18 @@
                 <span class="font-bold text-slate-900 text-sm">${esc(getCompanyName(tx.companyId, tx.companyName))}</span>
                 <span class="font-mono text-xs text-slate-400">${esc(tx.voucherNo)} • ${esc(tx.date)}</span>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="openEditCustodyModal('${tx.id}')" class="bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل الأسعار</button>
                 ${!settled ? `<button onclick="openCollectModal('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">تحصيل الآن</button>` : ""}
                 <button onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">الإذن</button>
               </div>
             </div>
             <div class="text-xs text-slate-600">${itemsText}</div>
-            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-center">
-              <div><span class="text-slate-400">إجمالي القطع:</span> <strong>${formatNum(totalQty)}</strong></div>
-              <div><span class="text-slate-400">المحصّل:</span> <strong class="text-emerald-700">${formatNum(colQty)}</strong> (${formatNum(Math.round(r.colAmt))} ج.م)</div>
-              <div><span class="text-slate-400">المتبقي:</span> <strong class="text-rose-700">${formatNum(remQty)}</strong> (${formatNum(Math.round(remAmt))} ج.م)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-center">
+              <div><span class="text-slate-400 block">إجمالي المستحق (بيع)</span><strong class="text-slate-900">${formatNum(Math.round(r.totalValue))} ج.م</strong> (${formatNum(totalQty)} ق)</div>
+              <div><span class="text-slate-400 block">رصيدي الأساسي (تكلفة)</span><strong class="text-sky-700">${formatNum(Math.round(r.totalCost))} ج.م</strong></div>
+              <div><span class="text-slate-400 block">المحصّل / الربح</span><strong class="text-emerald-700">${formatNum(Math.round(r.colAmt))} ج.م</strong> ${r.colAmt > 0 ? `<span class="text-[10px] text-emerald-600 block">ربح: ${formatNum(Math.round(r.collectedProfit))}</span>` : ""}</div>
+              <div><span class="text-slate-400 block">المتبقي عند العميل</span><strong class="text-rose-700">${formatNum(Math.round(remAmt))} ج.م</strong> (${formatNum(remQty)} ق)</div>
             </div>
           </div>
         `;
@@ -2589,6 +2645,66 @@
       } catch (err) {
         showFirebaseError(err);
         showToast("فشل تسجيل التحصيل", "error");
+      }
+    };
+
+
+    window.openEditCustodyModal = function(txId) {
+      const tx = state.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+      const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
+      $("edit-custody-tx-id").value = txId;
+      $("edit-custody-header").innerHTML = `
+        <strong>الجهة:</strong> ${esc(getCompanyName(tx.companyId, tx.companyName))} &nbsp;|&nbsp;
+        <strong>رقم الإذن:</strong> <span class="font-mono">${esc(tx.voucherNo)}</span> &nbsp;|&nbsp;
+        <strong>التاريخ:</strong> ${esc(tx.date || "")}
+      `;
+      const items = tx.items || [];
+      $("edit-custody-tbody").innerHTML = items.map((it, idx) => {
+        const p = prodMap[it.productId];
+        const uPrice = Number(it.unitPrice || 0) > 0 ? Number(it.unitPrice) : Number(p?.price || 0);
+        const uCost = Number(it.unitCost || 0) > 0 ? Number(it.unitCost) : Number(p?.costPrice || 0);
+        return `
+          <tr data-idx="${idx}">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${esc(it.productName)}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold">${formatNum(Math.abs(Number(it.qty || 0)))}</td>
+            <td class="py-2.5 px-3 text-center">
+              <input type="number" min="0" step="0.01" data-field="unitPrice" value="${uPrice}" class="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold focus:border-emerald-500 outline-none" />
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <input type="number" min="0" step="0.01" data-field="unitCost" value="${uCost}" class="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-bold focus:border-sky-500 outline-none" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+      openModal("modal-edit-custody");
+    };
+
+    window.handleEditCustodySubmit = async function(e) {
+      e.preventDefault();
+      const txId = $("edit-custody-tx-id").value;
+      const tx = state.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      const rows = [...$("edit-custody-tbody").querySelectorAll("tr")];
+      const updatedItems = (tx.items || []).map((it, idx) => {
+        const row = rows[idx];
+        if (!row) return it;
+        const unitPrice = Math.max(0, Number(row.querySelector('[data-field="unitPrice"]')?.value || 0));
+        const unitCost = Math.max(0, Number(row.querySelector('[data-field="unitCost"]')?.value || 0));
+        return { ...it, unitPrice, unitCost };
+      });
+
+      try {
+        await updateDoc(doc(db, COL_TRANSACTIONS, txId), {
+          items: updatedItems,
+          updatedAt: serverTimestamp()
+        });
+        showToast("تم تحديث أسعار العُهدة والمستحقات والتكلفة");
+        closeModals();
+      } catch (err) {
+        showFirebaseError(err);
+        showToast("فشل تحديث الأسعار", "error");
       }
     };
 
