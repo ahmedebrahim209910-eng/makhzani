@@ -549,6 +549,7 @@
               <option value="out">صرف / بيع</option>
               <option value="in">وارد للمخزن</option>
               <option value="return">مرتجع</option>
+              <option value="custody">عُهدة / آجل</option>
               <option value="adjust">تسوية جرد</option>
             </select>
             <select id="tx-filter-company" onchange="renderTransactions()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none">
@@ -897,26 +898,63 @@
       </form>
     </div>
 
-    <!-- 4. Collect Custody Modal -->
-    <div id="modal-collect" class="modal-box hidden bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden my-auto">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-slate-900">تحصيل عُهدة / سداد آجل</h3>
-        <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+    <!-- 4. Collect Custody Modal (Item-by-Item) -->
+    <div id="modal-collect" class="modal-box hidden bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">تحصيل عُهدة / سداد آجل (لكل منتج لوحده)</h3>
+          <p class="text-[11px] text-slate-500">اكتب الكمية اللي العميل باعها أو دفع ثمنها لكل صنف، والسيستم هيحسب المبلغ والربح تلقائياً</p>
+        </div>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none px-1">&times;</button>
       </div>
-      <form id="form-collect" onsubmit="handleCollectSubmit(event)" class="p-5 space-y-3.5 text-sm">
+      <form id="form-collect" onsubmit="handleCollectSubmit(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
         <input type="hidden" id="collect-tx-id" />
-        <div id="collect-summary" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-1"></div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">عدد القطع المحصّلة الآن *</label>
-          <input id="collect-qty" type="number" min="1" step="1" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold focus:border-emerald-500 outline-none" />
+        <div id="collect-summary" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-bold text-slate-700">حدد الكمية المحصّلة اليوم من كل صنف:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="fillCollectAll()" class="bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">تحصيل المتبقي بالكامل</button>
+            <button type="button" onclick="clearCollectAll()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">تصفير</button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">المبلغ المحصّل (ج.م) *</label>
-          <input id="collect-amount" type="number" min="0" step="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold focus:border-emerald-500 outline-none" />
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-right">
+            <thead class="bg-slate-100 text-slate-600 font-bold">
+              <tr>
+                <th class="py-2.5 px-3">المنتج (السعر)</th>
+                <th class="py-2.5 px-3 text-center">المتبقي</th>
+                <th class="py-2.5 px-3 text-center">الكمية المحصّلة اليوم</th>
+                <th class="py-2.5 px-3 text-center">المبلغ المحصّل (ج.م)</th>
+              </tr>
+            </thead>
+            <tbody id="collect-items-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
         </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-900 text-white rounded-xl p-3 text-center text-xs">
+          <div>
+            <div class="text-[10px] text-slate-400">قطع محصّلة اليوم</div>
+            <div id="collect-live-qty" class="text-base font-extrabold text-amber-300">0</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">إجمالي التحصيل اليوم</div>
+            <div id="collect-live-amount" class="text-base font-extrabold text-emerald-400">0 ج.م</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">أصل التكلفة (للخزنة)</div>
+            <div id="collect-live-cost" class="text-base font-extrabold text-sky-400">0 ج.م</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">صافي الربح اليوم</div>
+            <div id="collect-live-profit" class="text-base font-extrabold text-emerald-300">0 ج.م</div>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظة التحصيل (اختياري)</label>
-          <input id="collect-notes" type="text" placeholder="مثال: تحويل إنستا باي، كاش..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
+          <input id="collect-notes" type="text" placeholder="مثال: تحويل إنستا باي، كاش، دفعة أولى..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-emerald-500 outline-none" />
         </div>
         <div class="pt-2 flex gap-2 justify-end">
           <button type="button" onclick="closeModals()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
@@ -1592,25 +1630,32 @@
       if (state.txType === "out" || state.txType === "custody") signedDelta = -rawQty;
       else if (state.txType === "adjust") signedDelta = rawQty * Number($("tx-adjust-dir").value || 1);
 
-      // Check existing line for same product
-      const existing = state.txLines.find((l) => l.productId === pid);
-      const existingDelta = existing ? existing.signedDelta : 0;
-      const totalDelta = existingDelta + signedDelta;
+      // Sum all existing lines for this product to validate stock accurately across different prices
+      const existingProductDelta = state.txLines
+        .filter((l) => l.productId === pid)
+        .reduce((acc, l) => acc + l.signedDelta, 0);
 
-      if (currentBal + totalDelta < 0) {
-        showToast(`الكمية غير كافية! المتاح من "${prod.name}" هو ${formatNum(currentBal)} فقط`, "error");
+      if (currentBal + existingProductDelta + signedDelta < 0) {
+        const remainingAvail = Math.max(0, currentBal + existingProductDelta);
+        showToast(`الكمية غير كافية! المتاح المتبقي من "${prod.name}" هو ${formatNum(remainingAvail)} فقط`, "error");
         return;
       }
 
-      const inputPrice = Number($("tx-item-price").value || 0);
-      const unitPrice = inputPrice > 0 ? inputPrice : Number(state.txType === "in" ? (prod.costPrice || prod.price || 0) : (prod.price || prod.costPrice || 0));
+      const rawPriceStr = $("tx-item-price").value;
+      const inputPrice = rawPriceStr !== "" ? Number(rawPriceStr) : NaN;
+      const unitPrice = (!Number.isNaN(inputPrice) && inputPrice >= 0)
+        ? inputPrice
+        : Number(state.txType === "in" ? (prod.costPrice || prod.price || 0) : (prod.price || prod.costPrice || 0));
       const unitCost = Number(prod.costPrice || 0);
 
-      if (existing) {
-        existing.signedDelta = totalDelta;
-        existing.qty = state.txType === "adjust" ? totalDelta : Math.abs(totalDelta);
-        existing.unitPrice = unitPrice;
-        existing.unitCost = unitCost;
+      // Merge ONLY if same product AND exact same unitPrice AND same direction; otherwise keep separate row!
+      const existingSamePrice = state.txLines.find(
+        (l) => l.productId === pid && Number(l.unitPrice) === Number(unitPrice) && Math.sign(l.signedDelta) === Math.sign(signedDelta)
+      );
+
+      if (existingSamePrice) {
+        existingSamePrice.signedDelta += signedDelta;
+        existingSamePrice.qty = state.txType === "adjust" ? existingSamePrice.signedDelta : Math.abs(existingSamePrice.signedDelta);
       } else {
         state.txLines.push({
           productId: pid,
@@ -1641,12 +1686,26 @@
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">لم يتم إضافة أصناف بعد — اختر المنتج والكمية واضغط "إضافة للإذن"</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.txLines.map((line, idx) => {
-        const before = getProductBalance(line.productId);
+
+      const runningBal = {};
+      let grandQty = 0;
+      let grandAmount = 0;
+
+      const rowsHtml = state.txLines.map((line, idx) => {
+        if (runningBal[line.productId] === undefined) {
+          runningBal[line.productId] = getProductBalance(line.productId);
+        }
+        const before = runningBal[line.productId];
         const after = before + line.signedDelta;
+        runningBal[line.productId] = after;
+
+        const absQty = Math.abs(line.signedDelta);
         const deltaStr = line.signedDelta > 0 ? `+${formatNum(line.signedDelta)}` : `${formatNum(line.signedDelta)}`;
         const deltaColor = line.signedDelta > 0 ? "text-emerald-600" : "text-rose-600";
-        const lineTotal = Math.abs(line.signedDelta) * Number(line.unitPrice || 0);
+        const lineTotal = absQty * Number(line.unitPrice || 0);
+        grandQty += absQty;
+        grandAmount += lineTotal;
+
         return `
           <tr>
             <td class="py-3 px-4 font-bold text-slate-800">${esc(line.productName)}</td>
@@ -1661,6 +1720,18 @@
           </tr>
         `;
       }).join("");
+
+      const summaryRow = `
+        <tr class="bg-slate-900 text-white font-extrabold">
+          <td class="py-3 px-4" colspan="2">الإجمالي الكلي للإذن (${state.txLines.length} سطر)</td>
+          <td class="py-3 px-4 text-amber-300">${formatNum(grandQty)} قطعة</td>
+          <td class="py-3 px-4 text-slate-400 text-xs">مجموع الأسعار</td>
+          <td class="py-3 px-4 text-emerald-400 text-base">${formatNum(Math.round(grandAmount))} ج.م</td>
+          <td class="py-3 px-4" colspan="2"></td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + summaryRow;
     }
 
     window.saveTransaction = async function() {
@@ -1669,11 +1740,16 @@
         return;
       }
 
-      // Final stock safety validation right before commit
+      // Final stock safety validation aggregating all lines per product
+      const deltaByProd = {};
       for (const line of state.txLines) {
-        const cur = getProductBalance(line.productId);
-        if (cur + line.signedDelta < 0) {
-          showToast(`تم تعديل الرصيد! المتاح من "${line.productName}" الآن ${formatNum(cur)} فقط`, "error");
+        deltaByProd[line.productId] = (deltaByProd[line.productId] || 0) + line.signedDelta;
+      }
+      for (const [pid, totalDelta] of Object.entries(deltaByProd)) {
+        const cur = getProductBalance(pid);
+        if (cur + totalDelta < 0) {
+          const pName = state.txLines.find((l) => l.productId === pid)?.productName || "";
+          showToast(`تم تعديل الرصيد! المتاح من "${pName}" الآن ${formatNum(cur)} فقط`, "error");
           return;
         }
       }
@@ -1703,11 +1779,14 @@
           unit: l.unit,
           qty: l.qty,
           unitPrice: Number(l.unitPrice || 0),
-          unitCost: Number(l.unitCost || 0)
+          unitCost: Number(l.unitCost || 0),
+          collectedQty: 0,
+          collectedAmount: 0
         })),
         collectedQty: 0,
         collectedAmount: 0,
         custodyStatus: state.txType === "custody" ? "pending" : "settled",
+        collectionHistory: [],
         createdAtMs: Date.now(),
         createdAt: serverTimestamp()
       };
@@ -1987,14 +2066,20 @@
       const compName = getCompanyName(tx.companyId, tx.companyName);
       const totalQty = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
 
-      const rowsHtml = (tx.items || []).map((it, idx) => `
+      const totalAmount = (tx.items || []).reduce((a, i) => a + Math.abs(Number(i.qty || 0)) * Number(i.unitPrice || 0), 0);
+      const rowsHtml = (tx.items || []).map((it, idx) => {
+        const q = Math.abs(Number(it.qty || 0));
+        const p = Number(it.unitPrice || 0);
+        return `
         <tr class="border-b border-slate-100">
           <td class="py-2.5 px-3 text-slate-500">${idx + 1}</td>
           <td class="py-2.5 px-3 font-bold text-slate-800">${esc(it.productName)}</td>
-          <td class="py-2.5 px-3 font-extrabold text-slate-900">${formatNum(Math.abs(it.qty))}</td>
-          <td class="py-2.5 px-3 text-slate-500">${esc(it.unit || "قطعة")}</td>
+          <td class="py-2.5 px-3 font-extrabold text-slate-900">${formatNum(q)} ${esc(it.unit || "قطعة")}</td>
+          <td class="py-2.5 px-3 text-slate-600 font-bold">${p > 0 ? `${formatNum(p)} ج.م` : "-"}</td>
+          <td class="py-2.5 px-3 font-extrabold text-emerald-700">${p > 0 ? `${formatNum(Math.round(q * p))} ج.م` : "-"}</td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
 
       $("modal-detail-title").textContent = `إذن ${meta.label} (${tx.voucherNo})`;
       $("modal-detail-body").innerHTML = `
@@ -2008,11 +2093,11 @@
         <div class="border border-slate-200 rounded-xl overflow-hidden">
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-100 text-xs font-bold text-slate-600">
-              <tr><th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">اسم الصنف</th><th class="py-2.5 px-3">الكمية</th><th class="py-2.5 px-3">الوحدة</th></tr>
+              <tr><th class="py-2.5 px-3">#</th><th class="py-2.5 px-3">اسم الصنف</th><th class="py-2.5 px-3">الكمية</th><th class="py-2.5 px-3">السعر</th><th class="py-2.5 px-3">الإجمالي</th></tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
             <tfoot class="bg-slate-50 font-extrabold text-slate-900">
-              <tr><td colspan="2" class="py-2.5 px-3">إجمالي الكميات</td><td colspan="2" class="py-2.5 px-3">${formatNum(totalQty)}</td></tr>
+              <tr><td colspan="2" class="py-2.5 px-3">الإجمالي الكلي</td><td class="py-2.5 px-3">${formatNum(totalQty)}</td><td></td><td class="py-2.5 px-3 text-emerald-700">${totalAmount > 0 ? `${formatNum(Math.round(totalAmount))} ج.م` : "-"}</td></tr>
             </tfoot>
           </table>
         </div>
@@ -2387,6 +2472,74 @@
     };
 
 
+    // ==================== PER-ITEM CUSTODY NORMALIZER ====================
+    function getCustodyItemStats(tx, prodMap) {
+      const items = tx.items || [];
+      const hasPerItem = items.some((it) => it.collectedQty !== undefined);
+      let legacyRemQty = hasPerItem ? 0 : Math.max(0, Number(tx.collectedQty || 0));
+      const legacyColAmt = Number(tx.collectedAmount || 0);
+
+      const stats = items.map((it, idx) => {
+        const p = prodMap[it.productId];
+        const qty = Math.abs(Number(it.qty || 0));
+        const savedPrice = Number(it.unitPrice || 0);
+        const unitPrice = savedPrice > 0 ? savedPrice : Number(p?.price ?? p?.costPrice ?? 0);
+        const savedCost = Number(it.unitCost || 0);
+        const unitCost = savedCost > 0 ? savedCost : Number(p?.costPrice ?? 0);
+        const lineTotal = qty * unitPrice;
+        const lineCostTotal = qty * unitCost;
+
+        let colQty = 0;
+        let colAmt = 0;
+        if (hasPerItem) {
+          colQty = Math.min(qty, Math.max(0, Number(it.collectedQty || 0)));
+          colAmt = it.collectedAmount !== undefined ? Math.max(0, Number(it.collectedAmount || 0)) : colQty * unitPrice;
+        } else {
+          colQty = Math.min(qty, legacyRemQty);
+          legacyRemQty -= colQty;
+          colAmt = colQty * unitPrice;
+        }
+
+        const remQty = Math.max(0, qty - colQty);
+        const remAmt = Math.max(0, lineTotal - colAmt);
+        const colCost = colQty * unitCost;
+        const colProfit = colAmt - colCost;
+
+        return {
+          idx,
+          productId: it.productId,
+          productName: it.productName || p?.name || "",
+          unit: it.unit || p?.unit || "قطعة",
+          qty,
+          unitPrice,
+          unitCost,
+          lineTotal,
+          lineCostTotal,
+          colQty,
+          remQty,
+          colAmt,
+          remAmt,
+          colCost,
+          colProfit
+        };
+      });
+
+      // Keep legacy collectedAmount exact if no per-item fields existed yet
+      if (!hasPerItem && legacyColAmt > 0) {
+        const rawSumAmt = stats.reduce((a, s) => a + s.colAmt, 0);
+        if (rawSumAmt > 0 && Math.abs(rawSumAmt - legacyColAmt) > 0.5) {
+          const factor = legacyColAmt / rawSumAmt;
+          for (const s of stats) {
+            s.colAmt = s.colAmt * factor;
+            s.remAmt = Math.max(0, s.lineTotal - s.colAmt);
+            s.colProfit = s.colAmt - s.colCost;
+          }
+        }
+      }
+
+      return stats;
+    }
+
     // ==================== FINANCE, VAULT COST & PROFIT ENGINE ====================
     function computeFinanceSummary() {
       const stockMap = computeStockMap();
@@ -2414,15 +2567,31 @@
 
       for (const tx of state.transactions) {
         if (tx.type !== "out" && tx.type !== "return" && tx.type !== "custody") continue;
+
+        if (tx.type === "custody") {
+          const itemStats = getCustodyItemStats(tx, prodMap);
+          for (const s of itemStats) {
+            if (s.colQty <= 0 && s.colAmt <= 0) continue;
+            const r = rows[s.productId];
+            totalVaultCost += s.colCost;
+            totalSales += s.colAmt;
+            totalProfit += s.colProfit;
+            if (r) {
+              r.netOutQty += s.colQty;
+              r.vaultCost += s.colCost;
+              r.salesTotal += s.colAmt;
+              r.profit += s.colProfit;
+            }
+          }
+          continue;
+        }
+
         const items = tx.items || [];
-        const totalTxQty = items.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0) || 1;
-        const ratio = tx.type === "custody" ? Math.min(1, Number(tx.collectedQty || 0) / totalTxQty) : 1;
-        if (tx.type === "custody" && ratio <= 0) continue;
         const sign = tx.type === "return" ? -1 : 1;
         for (const it of items) {
           const p = prodMap[it.productId];
           const r = rows[it.productId];
-          const q = Math.abs(Number(it.qty || 0)) * ratio;
+          const q = Math.abs(Number(it.qty || 0));
           const costUnit = Number(it.unitCost ?? p?.costPrice ?? 0);
           const sellUnit = Number(it.unitPrice ?? p?.price ?? costUnit);
           const lineCost = sign * q * costUnit;
@@ -2503,35 +2672,23 @@
 
       for (const tx of state.transactions) {
         if (tx.type !== "custody") continue;
-        const items = tx.items || [];
-        const totalQty = items.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
-        const totalValue = items.reduce((a, i) => {
-          const p = prodMap[i.productId];
-          const savedPrice = Number(i.unitPrice || 0);
-          const unitPrice = savedPrice > 0 ? savedPrice : Number(p?.price ?? p?.costPrice ?? 0);
-          return a + Math.abs(Number(i.qty || 0)) * unitPrice;
-        }, 0);
+        const itemStats = getCustodyItemStats(tx, prodMap);
 
-        const totalCost = items.reduce((a, i) => {
-          const p = prodMap[i.productId];
-          const savedCost = Number(i.unitCost || 0);
-          const unitCost = savedCost > 0 ? savedCost : Number(p?.costPrice ?? 0);
-          return a + Math.abs(Number(i.qty || 0)) * unitCost;
-        }, 0);
-
-        const colQty = Math.min(totalQty, Number(tx.collectedQty || 0));
-        const remQty = Math.max(0, totalQty - colQty);
-        const colAmt = Number(tx.collectedAmount || 0);
-        const remAmt = Math.max(0, totalValue - colAmt);
-        const ratio = totalQty > 0 ? (colQty / totalQty) : 0;
-        const collectedCost = totalCost * ratio;
+        const totalQty = itemStats.reduce((a, s) => a + s.qty, 0);
+        const totalValue = itemStats.reduce((a, s) => a + s.lineTotal, 0);
+        const totalCost = itemStats.reduce((a, s) => a + s.lineCostTotal, 0);
+        const colQty = itemStats.reduce((a, s) => a + s.colQty, 0);
+        const remQty = itemStats.reduce((a, s) => a + s.remQty, 0);
+        const colAmt = itemStats.reduce((a, s) => a + s.colAmt, 0);
+        const remAmt = itemStats.reduce((a, s) => a + s.remAmt, 0);
+        const collectedCost = itemStats.reduce((a, s) => a + s.colCost, 0);
         const collectedProfit = colAmt - collectedCost;
 
         pendingUnits += remQty;
         pendingAmount += remAmt;
         collectedAmount += colAmt;
 
-        records.push({ tx, totalQty, colQty, remQty, totalValue, totalCost, colAmt, remAmt, collectedCost, collectedProfit });
+        records.push({ tx, itemStats, totalQty, colQty, remQty, totalValue, totalCost, colAmt, remAmt, collectedCost, collectedProfit });
       }
 
       records.sort((a, b) => (b.remQty - a.remQty) || (b.tx.createdAtMs || 0) - (a.tx.createdAtMs || 0));
@@ -2564,15 +2721,36 @@
       $("custody-empty").classList.add("hidden");
 
       list.innerHTML = sum.records.map((r) => {
-        const { tx, totalQty, colQty, remQty, remAmt } = r;
+        const { tx, itemStats, totalQty, colQty, remQty, remAmt } = r;
         const settled = remQty === 0 && remAmt <= 0.5;
-        const prodMap = Object.fromEntries(state.products.map((p) => [p.id, p]));
-        const itemsText = (tx.items || []).map((i) => {
-          const p = prodMap[i.productId];
-          const uPrice = Number(i.unitPrice || 0) > 0 ? Number(i.unitPrice) : Number(p?.price || 0);
-          const uCost = Number(i.unitCost || 0) > 0 ? Number(i.unitCost) : Number(p?.costPrice || 0);
-          return `${esc(i.productName)} (×${formatNum(Math.abs(i.qty))}) — بيع: ${formatNum(uPrice)} / تكلفة: ${formatNum(uCost)}`;
-        }).join(" • ");
+
+        const itemsRowsHtml = itemStats.map((s) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg ${s.remQty === 0 ? "bg-emerald-50/70 text-emerald-900" : "bg-slate-50 text-slate-700"} text-xs">
+            <div class="font-bold">
+              ${esc(s.productName)}
+              <span class="font-normal text-slate-500">(بيع: ${formatNum(s.unitPrice)} ج.م | تكلفة: ${formatNum(s.unitCost)} ج.م)</span>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span>إجمالي: <strong>${formatNum(s.qty)}</strong></span>
+              <span class="text-emerald-700">محصّل: <strong>${formatNum(s.colQty)}</strong></span>
+              <span class="${s.remQty > 0 ? "text-rose-700" : "text-emerald-700"}">متبقي: <strong>${formatNum(s.remQty)}</strong> (${formatNum(Math.round(s.remAmt))} ج.م)</span>
+            </div>
+          </div>
+        `).join("");
+
+        const hist = Array.isArray(tx.collectionHistory) ? tx.collectionHistory : [];
+        const histHtml = hist.length > 0 ? `
+          <div class="bg-emerald-50/50 border border-emerald-100 rounded-xl p-2.5 space-y-1">
+            <div class="text-[11px] font-bold text-emerald-800">دفعات التحصيل المسجلة (${hist.length}):</div>
+            ${hist.slice(-3).map((h) => `
+              <div class="text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
+                <span>${esc(h.date || "")} — ${esc(h.summary || `${h.totalQty} قطعة`)}${h.note ? ` (${esc(h.note)})` : ""}</span>
+                <strong class="text-emerald-700">+${formatNum(Math.round(h.totalAmount || 0))} ج.م</strong>
+              </div>
+            `).join("")}
+          </div>
+        ` : "";
+
         return `
           <div class="bg-white rounded-2xl p-4 border ${settled ? "border-emerald-200 bg-emerald-50/20" : "border-amber-200"} shadow-sm space-y-2.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -2584,12 +2762,13 @@
                 <span class="font-mono text-xs text-slate-400">${esc(tx.voucherNo)} • ${esc(tx.date)}</span>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button onclick="openEditCustodyModal('${tx.id}')" class="bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل الأسعار</button>
-                ${!settled ? `<button onclick="openCollectModal('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">تحصيل الآن</button>` : ""}
-                <button onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">الإذن</button>
+                <button type="button" onclick="openEditCustodyModal('${tx.id}')" class="bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-900 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">تعديل الأسعار</button>
+                ${!settled ? `<button type="button" onclick="openCollectModal('${tx.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition">تحصيل الآن</button>` : ""}
+                <button type="button" onclick="openVoucherModal('${tx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">الإذن</button>
               </div>
             </div>
-            <div class="text-xs text-slate-600">${itemsText}</div>
+            <div class="space-y-1.5">${itemsRowsHtml}</div>
+            ${histHtml}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs text-center">
               <div><span class="text-slate-400 block">إجمالي المستحق (بيع)</span><strong class="text-slate-900">${formatNum(Math.round(r.totalValue))} ج.م</strong> (${formatNum(totalQty)} ق)</div>
               <div><span class="text-slate-400 block">رصيدي الأساسي (تكلفة)</span><strong class="text-sky-700">${formatNum(Math.round(r.totalCost))} ج.م</strong></div>
@@ -2605,16 +2784,101 @@
       const sum = computeCustodySummary();
       const rec = sum.records.find((r) => r.tx.id === txId);
       if (!rec) return;
+
       $("collect-tx-id").value = txId;
       $("collect-summary").innerHTML = `
-        <div><strong>العميل / الشركة:</strong> ${esc(getCompanyName(rec.tx.companyId, rec.tx.companyName))} (${esc(rec.tx.voucherNo)})</div>
-        <div><strong>المتبقي عنده:</strong> ${formatNum(rec.remQty)} قطعة — <strong>المستحق:</strong> ${formatNum(Math.round(rec.remAmt))} ج.م</div>
+        <div><strong>العميل / الشركة:</strong> ${esc(getCompanyName(rec.tx.companyId, rec.tx.companyName))} <span class="font-mono">(${esc(rec.tx.voucherNo)})</span></div>
+        <div><strong>إجمالي المتبقي:</strong> ${formatNum(rec.remQty)} قطعة — <strong>المستحق:</strong> ${formatNum(Math.round(rec.remAmt))} ج.م</div>
       `;
-      $("collect-qty").max = rec.remQty;
-      $("collect-qty").value = rec.remQty;
-      $("collect-amount").value = Math.round(rec.remAmt);
+
+      $("collect-items-tbody").innerHTML = rec.itemStats.map((s) => {
+        const done = s.remQty === 0 && s.remAmt <= 0.5;
+        return `
+          <tr data-idx="${s.idx}" data-unit-price="${s.unitPrice}" data-unit-cost="${s.unitCost}" data-rem-qty="${s.remQty}" data-rem-amt="${s.remAmt}">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-slate-900">${esc(s.productName)}</div>
+              <div class="text-[11px] text-slate-500">سعر البيع: <strong>${formatNum(s.unitPrice)} ج.م</strong> • تكلفة: ${formatNum(s.unitCost)} ج.م</div>
+              <div class="text-[10px] text-slate-400">الكمية الأصلية: ${formatNum(s.qty)} • محصّل سابقاً: ${formatNum(s.colQty)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              ${done
+                ? `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">مكتمل</span>`
+                : `<div class="font-extrabold text-rose-700">${formatNum(s.remQty)}</div><div class="text-[10px] text-slate-400">${formatNum(Math.round(s.remAmt))} ج.م</div>`}
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <input type="number" min="0" max="${s.remQty}" step="1" value="0" data-field="colQty" ${done ? "disabled" : ""} oninput="recalcCollectRow(${s.idx})" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-extrabold focus:border-emerald-500 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <input type="number" min="0" step="0.01" value="0" data-field="colAmt" ${done ? "disabled" : ""} oninput="recalcCollectTotals()" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-extrabold text-emerald-700 focus:border-emerald-500 outline-none disabled:bg-slate-100 disabled:text-slate-400" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+
       $("collect-notes").value = "";
+      recalcCollectTotals();
       openModal("modal-collect");
+    };
+
+    window.recalcCollectRow = function(idx) {
+      const row = $("collect-items-tbody")?.querySelector(`tr[data-idx="${idx}"]`);
+      if (!row) return;
+      const maxQty = Number(row.dataset.remQty || 0);
+      const unitPrice = Number(row.dataset.unitPrice || 0);
+      const qtyInput = row.querySelector('[data-field="colQty"]');
+      const amtInput = row.querySelector('[data-field="colAmt"]');
+      let q = Math.max(0, Number(qtyInput.value || 0));
+      if (q > maxQty) {
+        q = maxQty;
+        qtyInput.value = maxQty;
+      }
+      amtInput.value = Math.round(q * unitPrice * 100) / 100;
+      recalcCollectTotals();
+    };
+
+    window.recalcCollectTotals = function() {
+      const rows = [...($("collect-items-tbody")?.querySelectorAll("tr") || [])];
+      let sumQty = 0;
+      let sumAmt = 0;
+      let sumCost = 0;
+      for (const row of rows) {
+        const q = Math.max(0, Number(row.querySelector('[data-field="colQty"]')?.value || 0));
+        const a = Math.max(0, Number(row.querySelector('[data-field="colAmt"]')?.value || 0));
+        const uCost = Number(row.dataset.unitCost || 0);
+        sumQty += q;
+        sumAmt += a;
+        sumCost += q * uCost;
+      }
+      const sumProfit = sumAmt - sumCost;
+      $("collect-live-qty").textContent = formatNum(sumQty);
+      $("collect-live-amount").textContent = `${formatNum(Math.round(sumAmt))} ج.م`;
+      $("collect-live-cost").textContent = `${formatNum(Math.round(sumCost))} ج.م`;
+      $("collect-live-profit").textContent = `${formatNum(Math.round(sumProfit))} ج.م`;
+    };
+
+    window.fillCollectAll = function() {
+      const rows = [...($("collect-items-tbody")?.querySelectorAll("tr") || [])];
+      for (const row of rows) {
+        const remQty = Number(row.dataset.remQty || 0);
+        const remAmt = Number(row.dataset.remAmt || 0);
+        if (remQty <= 0 && remAmt <= 0.5) continue;
+        const qtyInput = row.querySelector('[data-field="colQty"]');
+        const amtInput = row.querySelector('[data-field="colAmt"]');
+        if (qtyInput && !qtyInput.disabled) qtyInput.value = remQty;
+        if (amtInput && !amtInput.disabled) amtInput.value = Math.round(remAmt * 100) / 100;
+      }
+      recalcCollectTotals();
+    };
+
+    window.clearCollectAll = function() {
+      const rows = [...($("collect-items-tbody")?.querySelectorAll("tr") || [])];
+      for (const row of rows) {
+        const qtyInput = row.querySelector('[data-field="colQty"]');
+        const amtInput = row.querySelector('[data-field="colAmt"]');
+        if (qtyInput && !qtyInput.disabled) qtyInput.value = 0;
+        if (amtInput && !amtInput.disabled) amtInput.value = 0;
+      }
+      recalcCollectTotals();
     };
 
     window.handleCollectSubmit = async function(e) {
@@ -2624,30 +2888,73 @@
       const rec = sum.records.find((r) => r.tx.id === txId);
       if (!rec) return;
 
-      const addQty = Math.max(0, Math.min(rec.remQty, Number($("collect-qty").value || 0)));
-      const addAmt = Math.max(0, Number($("collect-amount").value || 0));
-      if (addQty <= 0 && addAmt <= 0) return;
+      const rows = [...($("collect-items-tbody")?.querySelectorAll("tr") || [])];
+      let addedTotalQty = 0;
+      let addedTotalAmt = 0;
+      const historyParts = [];
 
-      const newColQty = rec.colQty + addQty;
-      const newColAmt = rec.colAmt + addAmt;
-      const isDone = newColQty >= rec.totalQty && addAmt >= rec.remAmt - 0.5;
+      const updatedItems = (rec.tx.items || []).map((it, idx) => {
+        const stat = rec.itemStats[idx];
+        const row = rows[idx];
+        const addQty = row ? Math.max(0, Math.min(stat.remQty, Number(row.querySelector('[data-field="colQty"]')?.value || 0))) : 0;
+        const addAmt = row ? Math.max(0, Number(row.querySelector('[data-field="colAmt"]')?.value || 0)) : 0;
+
+        if (addQty > 0 || addAmt > 0) {
+          addedTotalQty += addQty;
+          addedTotalAmt += addAmt;
+          historyParts.push(`${stat.productName} (×${addQty})`);
+        }
+
+        const newItemColQty = stat.colQty + addQty;
+        const newItemColAmt = Math.round((stat.colAmt + addAmt) * 100) / 100;
+
+        return {
+          ...it,
+          unitPrice: stat.unitPrice,
+          unitCost: stat.unitCost,
+          collectedQty: newItemColQty,
+          collectedAmount: newItemColAmt
+        };
+      });
+
+      if (addedTotalQty <= 0 && addedTotalAmt <= 0) {
+        showToast("أدخل الكمية المحصّلة لصنف واحد على الأقل", "error");
+        return;
+      }
+
+      const newTotalColQty = updatedItems.reduce((a, i) => a + Number(i.collectedQty || 0), 0);
+      const newTotalColAmt = updatedItems.reduce((a, i) => a + Number(i.collectedAmount || 0), 0);
+      const totalDeliveredQty = updatedItems.reduce((a, i) => a + Math.abs(Number(i.qty || 0)), 0);
+      const totalDeliveredVal = updatedItems.reduce((a, i) => a + Math.abs(Number(i.qty || 0)) * Number(i.unitPrice || 0), 0);
+      const isDone = newTotalColQty >= totalDeliveredQty && newTotalColAmt >= totalDeliveredVal - 0.5;
+
+      const note = $("collect-notes").value.trim();
+      const prevHist = Array.isArray(rec.tx.collectionHistory) ? rec.tx.collectionHistory : [];
+      const newHistEntry = {
+        date: todayISO(),
+        totalQty: addedTotalQty,
+        totalAmount: Math.round(addedTotalAmt * 100) / 100,
+        summary: historyParts.join("، "),
+        note
+      };
 
       try {
         await updateDoc(doc(db, COL_TRANSACTIONS, txId), {
-          collectedQty: newColQty,
-          collectedAmount: newColAmt,
+          items: updatedItems,
+          collectedQty: newTotalColQty,
+          collectedAmount: Math.round(newTotalColAmt * 100) / 100,
           custodyStatus: isDone ? "settled" : "partial",
-          lastCollectionNote: $("collect-notes").value.trim(),
+          lastCollectionNote: note,
+          collectionHistory: [...prevHist, newHistEntry],
           updatedAt: serverTimestamp()
         });
-        showToast("تم تسجيل التحصيل وترحيل المبلغ للخزنة والأرباح");
+        showToast(`تم تحصيل ${formatNum(addedTotalQty)} قطعة بمبلغ ${formatNum(Math.round(addedTotalAmt))} ج.م وترحيلها للخزنة`);
         closeModals();
       } catch (err) {
         showFirebaseError(err);
         showToast("فشل تسجيل التحصيل", "error");
       }
     };
-
 
     window.openEditCustodyModal = function(txId) {
       const tx = state.transactions.find((t) => t.id === txId);
